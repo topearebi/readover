@@ -2,6 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <script>
+    // Keep the staging copy out of search engines. Production has its own domain, so this does nothing there.
+    if (location.hostname.endsWith('.github.io')) {
+      const m = document.createElement('meta');
+      m.name = 'robots';
+      m.content = 'noindex, nofollow';
+      document.head.append(m);
+    }
+  </script>
   <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>Readover</title>
