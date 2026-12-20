@@ -1,0 +1,429 @@
+{
+  "--theme-color": {
+    "role": "chrome",
+    "whenToUse": "Opaque 6-digit hex for <meta name=\"theme-color\"> and iOS status bar sync.",
+    "whenNotToUse": "Never use alpha channels or oklch() here."
+  },
+  "--bg-sunken": {
+    "role": "surface",
+    "whenToUse": "Recessed sidebars, navigation rails, and input wells in dense layouts (Hub, ReadOver).",
+    "whenNotToUse": "Do not use for primary page background or raised modals."
+  },
+  "--bg-canvas": {
+    "role": "surface",
+    "whenToUse": "Primary viewport background on <html>/<body>.",
+    "whenNotToUse": "Never use pure #000000 or #FFFFFF."
+  },
+  "--bg-surface": {
+    "role": "surface",
+    "whenToUse": "Default cards, panels, and reading sheets.",
+    "whenNotToUse": "Do not stack on top of --bg-elevated."
+  },
+  "--bg-elevated": {
+    "role": "surface",
+    "whenToUse": "Modals, popovers, dropdowns, and raised interactive cards.",
+    "whenNotToUse": "Do not use as the base page canvas."
+  },
+  "--text-primary": {
+    "role": "ink",
+    "whenToUse": "Primary body copy, headings, and reading text.",
+    "whenNotToUse": "Do not place on filled --accent or --status-* buttons.",
+    "contrastPairs": [
+      "--bg-canvas",
+      "--bg-surface",
+      "--highlight-bg"
+    ]
+  },
+  "--text-secondary": {
+    "role": "ink",
+    "whenToUse": "Subheadings, field labels, and supporting descriptions.",
+    "whenNotToUse": "Avoid for long-form reading paragraphs.",
+    "contrastPairs": [
+      "--bg-canvas"
+    ]
+  },
+  "--text-muted": {
+    "role": "ink",
+    "whenToUse": "Timestamps, metadata, and secondary captions.",
+    "whenNotToUse": "Do not use for primary actions or critical warnings.",
+    "contrastPairs": [
+      "--bg-canvas"
+    ]
+  },
+  "--border-subtle": {
+    "role": "border",
+    "whenToUse": "Hairline dividers and passive card outlines.",
+    "whenNotToUse": "Do not rely on it for interactive control boundaries."
+  },
+  "--border-strong": {
+    "role": "border",
+    "whenToUse": "Active inputs, toggles, and emphasized structural borders.",
+    "whenNotToUse": "Do not use for keyboard focus rings (use --focus-ring).",
+    "contrastPairs": [
+      "--bg-canvas"
+    ]
+  },
+  "--focus-ring": {
+    "role": "border",
+    "whenToUse": "Keyboard :focus-visible outlines.",
+    "whenNotToUse": "Do not hide or override with outline: none without replacement.",
+    "contrastPairs": [
+      "--bg-canvas"
+    ]
+  },
+  "--accent": {
+    "role": "action",
+    "whenToUse": "Primary CTA fills, active states, and links.",
+    "whenNotToUse": "Never pair with hardcoded white text; always pair with --accent-ink.",
+    "contrastPairs": [
+      "--bg-canvas"
+    ]
+  },
+  "--accent-hover": {
+    "role": "action",
+    "whenToUse": "Hover and pressed states on --accent controls.",
+    "whenNotToUse": "Do not use as a resting background."
+  },
+  "--accent-soft": {
+    "role": "action",
+    "whenToUse": "Tinted washes for selected rows, active pills, and subtle badges.",
+    "whenNotToUse": "Do not use as a high-emphasis CTA fill."
+  },
+  "--accent-ink": {
+    "role": "ink",
+    "whenToUse": "Foreground text and icons on --accent and --accent-hover.",
+    "whenNotToUse": "Do not use on --bg-canvas.",
+    "contrastPairs": [
+      "--accent"
+    ]
+  },
+  "--status-ok": {
+    "role": "feedback",
+    "whenToUse": "Positive state fills (Reflex correct, task done). Always pair with an icon or text.",
+    "whenNotToUse": "Never rely on color alone in green themes."
+  },
+  "--status-ok-ink": {
+    "role": "ink",
+    "whenToUse": "Foreground text/icons on --status-ok.",
+    "whenNotToUse": "Do not hardcode white or black.",
+    "contrastPairs": [
+      "--status-ok"
+    ]
+  },
+  "--status-err": {
+    "role": "feedback",
+    "whenToUse": "Destructive actions, validation errors, and Reflex misses.",
+    "whenNotToUse": "Do not use for neutral alerts."
+  },
+  "--status-err-ink": {
+    "role": "ink",
+    "whenToUse": "Foreground text/icons on --status-err.",
+    "whenNotToUse": "Do not hardcode white or black.",
+    "contrastPairs": [
+      "--status-err"
+    ]
+  },
+  "--status-warn": {
+    "role": "feedback",
+    "whenToUse": "Caution banners, countdown warnings, and pending states.",
+    "whenNotToUse": "Do not use for destructive errors."
+  },
+  "--status-warn-ink": {
+    "role": "ink",
+    "whenToUse": "Foreground text/icons on --status-warn.",
+    "whenNotToUse": "Do not assume light ink; yellow fills require dark ink.",
+    "contrastPairs": [
+      "--status-warn"
+    ]
+  },
+  "--font-ui": {
+    "role": "typography",
+    "whenToUse": "All interface text: body, headings, labels, and controls.",
+    "whenNotToUse": "Do not use for long-form reading (use --font-reading) or replace with a hardcoded family."
+  },
+  "--font-mono": {
+    "role": "typography",
+    "whenToUse": "Timers, counters, code, and columns of figures.",
+    "whenNotToUse": "Do not use for body copy or labels. No mono font file is bundled, so glyphs vary by device."
+  },
+  "--radius-sm": {
+    "role": "geometry",
+    "whenToUse": "Inputs, tags, and compact controls.",
+    "whenNotToUse": "Do not use on cards or modals."
+  },
+  "--radius-md": {
+    "role": "geometry",
+    "whenToUse": "Cards, panels, and buttons.",
+    "whenNotToUse": "Do not use on modals or drawers (use --radius-lg)."
+  },
+  "--radius-lg": {
+    "role": "geometry",
+    "whenToUse": "Modals, drawers, and prominent containers.",
+    "whenNotToUse": "Do not use on small controls, where it distorts the shape."
+  },
+  "--border-width": {
+    "role": "elevation",
+    "whenToUse": "Stroke width for card, input, and divider borders.",
+    "whenNotToUse": "Do not use for the keyboard focus outline (core.css fixes it at 2px)."
+  },
+  "--shadow-elevated": {
+    "role": "elevation",
+    "whenToUse": "Layers that float on --bg-elevated: modals, popovers, dropdowns.",
+    "whenNotToUse": "Do not use on flat cards, or as a colored glow."
+  },
+  "--motion-duration": {
+    "role": "motion",
+    "whenToUse": "Base transition time. Transitions normally use --motion-time, which is this value scaled by --motion-scalar.",
+    "whenNotToUse": "Do not use it unscaled in transitions: that skips motion profiles and reduced motion."
+  },
+  "--motion-ease": {
+    "role": "motion",
+    "whenToUse": "Easing curve for transitions and entrances.",
+    "whenNotToUse": "Do not replace with a hardcoded curve."
+  },
+  "--motion-scalar": {
+    "role": "motion",
+    "whenToUse": "Time multiplier, set by data-motion-profile on <body> and by reduced motion.",
+    "whenNotToUse": "Do not set it in app CSS."
+  },
+  "--motion-distance": {
+    "role": "motion",
+    "whenToUse": "Multiply every movement distance by this, e.g. calc(12px * var(--motion-distance)).",
+    "whenNotToUse": "Do not set it in app CSS or hardcode movement distances."
+  },
+  "--font-reading": {
+    "role": "reading",
+    "whenToUse": "Long-form passages in Reading Mode (ReadOver).",
+    "whenNotToUse": "Do not use for controls. The named serif is not bundled: without a local copy it falls back to a per-theme serif stack."
+  },
+  "--reading-line-height": {
+    "role": "reading",
+    "whenToUse": "Line height for --font-reading passages.",
+    "whenNotToUse": "Do not use for UI labels, buttons, or dense lists."
+  },
+  "--highlight-bg": {
+    "role": "reading",
+    "whenToUse": "Background for highlighted or currently-read text, with --text-primary.",
+    "whenNotToUse": "Do not use for buttons, selection states (use --accent-soft), or warnings."
+  },
+  "--bg-pattern": {
+    "role": "ambient",
+    "whenToUse": "Optional background-image on the app canvas (Rally, Hub). Monograph sets it to none.",
+    "whenNotToUse": "Do not apply in ReadOver or behind long-form text."
+  },
+  "--status-info": {
+    "role": "feedback",
+    "whenToUse": "Neutral notices and help, with --status-info-ink.",
+    "whenNotToUse": "Do not use for success, warnings or errors."
+  },
+  "--status-info-ink": {
+    "role": "ink",
+    "whenToUse": "Text and icons on --status-info.",
+    "whenNotToUse": "Do not use elsewhere."
+  },
+  "--status-ok-text": {
+    "role": "feedback",
+    "whenToUse": "Success-coloured text, labels and icons placed on a surface, where a fill would be too heavy. Defaults to a readable mix of --status-ok and the theme ink.",
+    "whenNotToUse": "Do not use as a fill (use --status-ok with --status-ok-ink), and never as the only cue for a state."
+  },
+  "--status-err-text": {
+    "role": "feedback",
+    "whenToUse": "Error-coloured text, labels and icons on a surface, for inline validation or destructive wording.",
+    "whenNotToUse": "Do not use as a fill (use --status-err with --status-err-ink), and never as the only cue for a state."
+  },
+  "--status-warn-text": {
+    "role": "feedback",
+    "whenToUse": "Warning-coloured text, labels and icons on a surface. The warning fill is too light to read as text on the canvas, so use this instead.",
+    "whenNotToUse": "Do not use as a fill (use --status-warn with --status-warn-ink), and never as the only cue for a state."
+  },
+  "--status-info-text": {
+    "role": "feedback",
+    "whenToUse": "Info-coloured text, labels and icons on a surface.",
+    "whenNotToUse": "Do not use as a fill (use --status-info with --status-info-ink), and never as the only cue for a state."
+  },
+  "--category-1": {
+    "role": "category",
+    "whenToUse": "Telling groups apart (blue family), as a fill or as text on canvas and surface.",
+    "whenNotToUse": "Never carry meaning by colour alone, and do not use for status."
+  },
+  "--category-2": {
+    "role": "category",
+    "whenToUse": "Telling groups apart (green family), as a fill or as text on canvas and surface.",
+    "whenNotToUse": "Never carry meaning by colour alone, and do not use for status."
+  },
+  "--category-3": {
+    "role": "category",
+    "whenToUse": "Telling groups apart (orange family), as a fill or as text on canvas and surface.",
+    "whenNotToUse": "Never carry meaning by colour alone, and do not use for status."
+  },
+  "--category-4": {
+    "role": "category",
+    "whenToUse": "Telling groups apart (purple family), as a fill or as text on canvas and surface.",
+    "whenNotToUse": "Never carry meaning by colour alone, and do not use for status."
+  },
+  "--category-5": {
+    "role": "category",
+    "whenToUse": "Telling groups apart (rose family), as a fill or as text on canvas and surface.",
+    "whenNotToUse": "Never carry meaning by colour alone, and do not use for status."
+  },
+  "--category-6": {
+    "role": "category",
+    "whenToUse": "Telling groups apart (teal family), as a fill or as text on canvas and surface.",
+    "whenNotToUse": "Never carry meaning by colour alone, and do not use for status."
+  },
+  "--category-ink": {
+    "role": "ink",
+    "whenToUse": "Text and icons on any --category fill.",
+    "whenNotToUse": "Do not use elsewhere."
+  },
+  "--state-hover": {
+    "role": "state",
+    "whenToUse": "See-through layer over a neutral surface on hover.",
+    "whenNotToUse": "Do not use on accent fills (use --accent-hover)."
+  },
+  "--state-pressed": {
+    "role": "state",
+    "whenToUse": "See-through layer over a neutral surface while pressed.",
+    "whenNotToUse": "Do not use as a resting background."
+  },
+  "--disabled-bg": {
+    "role": "state",
+    "whenToUse": "Fill of a disabled control.",
+    "whenNotToUse": "Do not use for readable content."
+  },
+  "--disabled-ink": {
+    "role": "state",
+    "whenToUse": "Text of a disabled control.",
+    "whenNotToUse": "Do not use for text people need to read."
+  },
+  "--selection-bg": {
+    "role": "state",
+    "whenToUse": "Selected text, with --selection-ink.",
+    "whenNotToUse": "Do not use for selected rows (use --accent-soft)."
+  },
+  "--selection-ink": {
+    "role": "ink",
+    "whenToUse": "Text on --selection-bg.",
+    "whenNotToUse": "Do not use elsewhere."
+  },
+  "--link": {
+    "role": "action",
+    "whenToUse": "Link text (applied by core.css).",
+    "whenNotToUse": "Do not use for button fills."
+  },
+  "--link-visited": {
+    "role": "action",
+    "whenToUse": "Visited link text (applied by core.css).",
+    "whenNotToUse": "Do not use for anything else."
+  },
+  "--bg-scrim": {
+    "role": "surface",
+    "whenToUse": "Veil behind a modal or drawer.",
+    "whenNotToUse": "Do not use as a surface."
+  },
+  "--shadow-1": {
+    "role": "elevation",
+    "whenToUse": "Resting shadow of a card.",
+    "whenNotToUse": "Do not use for floating layers (use --shadow-elevated)."
+  },
+  "--radius-xs": {
+    "role": "geometry",
+    "whenToUse": "Keycaps and very small controls.",
+    "whenNotToUse": "Do not use on inputs or cards."
+  },
+  "--radius-pill": {
+    "role": "geometry",
+    "whenToUse": "Pills and segmented controls.",
+    "whenNotToUse": "Do not use on cards."
+  },
+  "--font-size-2xs": {
+    "role": "typography",
+    "whenToUse": "Text size 0.6875rem.",
+    "whenNotToUse": "Do not hardcode sizes."
+  },
+  "--font-size-xs": {
+    "role": "typography",
+    "whenToUse": "Text size 0.75rem.",
+    "whenNotToUse": "Do not hardcode sizes."
+  },
+  "--font-size-sm": {
+    "role": "typography",
+    "whenToUse": "Text size 0.875rem.",
+    "whenNotToUse": "Do not hardcode sizes."
+  },
+  "--font-size-md": {
+    "role": "typography",
+    "whenToUse": "Text size 1rem.",
+    "whenNotToUse": "Do not hardcode sizes."
+  },
+  "--font-size-lg": {
+    "role": "typography",
+    "whenToUse": "Text size 1.125rem.",
+    "whenNotToUse": "Do not hardcode sizes."
+  },
+  "--font-size-xl": {
+    "role": "typography",
+    "whenToUse": "Text size 1.375rem.",
+    "whenNotToUse": "Do not hardcode sizes."
+  },
+  "--font-size-2xl": {
+    "role": "typography",
+    "whenToUse": "Text size 1.75rem.",
+    "whenNotToUse": "Do not hardcode sizes."
+  },
+  "--space-1": {
+    "role": "spacing",
+    "whenToUse": "Gaps and padding, 0.25rem.",
+    "whenNotToUse": "Do not hardcode spacing."
+  },
+  "--space-2": {
+    "role": "spacing",
+    "whenToUse": "Gaps and padding, 0.5rem.",
+    "whenNotToUse": "Do not hardcode spacing."
+  },
+  "--space-3": {
+    "role": "spacing",
+    "whenToUse": "Gaps and padding, 0.75rem.",
+    "whenNotToUse": "Do not hardcode spacing."
+  },
+  "--space-4": {
+    "role": "spacing",
+    "whenToUse": "Gaps and padding, 1rem.",
+    "whenNotToUse": "Do not hardcode spacing."
+  },
+  "--space-6": {
+    "role": "spacing",
+    "whenToUse": "Gaps and padding, 1.5rem.",
+    "whenNotToUse": "Do not hardcode spacing."
+  },
+  "--space-8": {
+    "role": "spacing",
+    "whenToUse": "Gaps and padding, 2rem.",
+    "whenNotToUse": "Do not hardcode spacing."
+  },
+  "--font-cjk-sans": {
+    "role": "typography",
+    "whenToUse": "The CJK end of a sans font stack; set lang on the text.",
+    "whenNotToUse": "Do not use alone for Latin text."
+  },
+  "--font-cjk-serif": {
+    "role": "typography",
+    "whenToUse": "The CJK end of a serif reading stack.",
+    "whenNotToUse": "Do not use alone for Latin text."
+  },
+  "--motion-time": {
+    "role": "motion",
+    "whenToUse": "Duration to use in transitions; already scaled by motion profile.",
+    "whenNotToUse": "Do not set it in app CSS."
+  },
+  "--motion-shift-sm": {
+    "role": "motion",
+    "whenToUse": "Small movement distance, 0 under reduced motion.",
+    "whenNotToUse": "Do not set it in app CSS."
+  },
+  "--motion-shift-md": {
+    "role": "motion",
+    "whenToUse": "Medium movement distance, 0 under reduced motion.",
+    "whenNotToUse": "Do not set it in app CSS."
+  }
+}

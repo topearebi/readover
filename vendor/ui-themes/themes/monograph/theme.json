@@ -1,0 +1,18 @@
+{
+  "id": "monograph",
+  "name": "Monograph",
+  "tagline": "Cool drafting paper, crisp ink, vermilion marks, and monospace type",
+  "description": "A drafting-office surface with sharp editorial corners, monospace as a first-class face, and no background pattern. Built for code, distraction-free writing, task management, dense lists, and fast drills.",
+  "recommendedFor": ["code and technical writing", "task management", "long reading", "dense reference work", "rapid recall drills"],
+  "contract": "2.0",
+  "modes": ["light", "dark"],
+  "aliases": ["typewriter", "monograph-index"],
+  "assets": { "tokens": "tokens.css", "font": "font.woff2", "fontMono": "font-mono.woff2", "fontMonoBold": "font-mono-bold.woff2", "fontReading": "font-reading.woff2" },
+  "celebration": "stamp",
+  "sound": {
+    "tap": { "type": "click", "noiseHz": 2800, "q": 2.2, "bodyHz": 190, "decay": 0.032, "gain": 0.18 },
+    "success": { "type": "click", "noiseHz": 3400, "q": 2.5, "bodyHz": 420, "decay": 0.045, "gain": 0.16, "bellHz": 1760 },
+    "error": { "type": "click", "noiseHz": 950, "q": 1.5, "bodyHz": 120, "decay": 0.06, "gain": 0.18 },
+    "complete": { "type": "bell", "f": 1975.5, "ratios": [1, 2.76], "decay": 0.55, "gain": 0.14 }
+  }
+}

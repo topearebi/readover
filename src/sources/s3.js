@@ -135,43 +135,61 @@ async function signedFetch(src, method, rawPathAndQuery, { headers = {}, body = 
 export async function listFiles(src, accept = () => true, onProgress = () => {}) {
   const root = (src.root || '').replace(/^\/+|\/+$/g, '');
   const prefixParam = root ? `&prefix=${encodeURIComponent(root + '/')}` : '';
-  const query = `list-type=2${prefixParam}`;
-
-  const res = await signedFetch(src, 'GET', `/?${query}`);
-  if (res.status === 403) throw new Error('S3/R2 Access Denied. Check your Access Key ID, Secret Key, and Bucket permissions.');
-  if (res.status === 404) throw new Error(`Bucket "${src.bucket}" not found.`);
-  if (!res.ok) throw new Error(`S3/R2 listing failed with status ${res.status}`);
-
-  const xmlText = await res.text();
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(xmlText, 'application/xml');
-
-  const contents = Array.from(doc.querySelectorAll('Contents'));
   const files = [];
+  const seenTokens = new Set();
+  let continuationToken = null;
 
-  for (const item of contents) {
-    const keyEl = item.querySelector('Key');
-    const sizeEl = item.querySelector('Size');
-    const etagEl = item.querySelector('ETag');
+  while (true) {
+    const tokenParam = continuationToken ? `&continuation-token=${encodeURIComponent(continuationToken)}` : '';
+    const query = `list-type=2${prefixParam}${tokenParam}`;
 
-    if (!keyEl) continue;
-    let path = keyEl.textContent.trim();
-    if (root && path.startsWith(`${root}/`)) {
-      path = path.slice(root.length + 1);
+    const res = await signedFetch(src, 'GET', `/?${query}`);
+    if (res.status === 403) throw new Error('S3/R2 Access Denied. Check your Access Key ID, Secret Key, and Bucket permissions.');
+    if (res.status === 404) throw new Error(`Bucket "${src.bucket}" not found.`);
+    if (!res.ok) throw new Error(`S3/R2 listing failed with status ${res.status}`);
+
+    const xmlText = await res.text();
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(xmlText, 'application/xml');
+    if (doc.querySelector('parsererror')) {
+      throw new Error('S3/R2 server returned invalid XML.');
     }
 
-    if (!path || path.endsWith('/')) continue; // Skip directory markers
+    const contents = Array.from(doc.querySelectorAll('Contents'));
+    for (const item of contents) {
+      const keyEl = item.querySelector('Key');
+      const sizeEl = item.querySelector('Size');
+      const etagEl = item.querySelector('ETag');
 
-    const size = sizeEl ? Number(sizeEl.textContent) || 0 : 0;
-    const etag = etagEl ? etagEl.textContent.replace(/"/g, '').trim() : `${Date.now()}`;
+      if (!keyEl) continue;
+      let path = keyEl.textContent.trim();
+      if (root && path.startsWith(`${root}/`)) {
+        path = path.slice(root.length + 1);
+      }
 
-    if (accept(path)) {
-      files.push({
-        path,
-        sha: etag,
-        size,
-      });
+      if (!path || path.endsWith('/')) continue; // Skip directory markers
+
+      const size = sizeEl ? Number(sizeEl.textContent) || 0 : 0;
+      const etag = etagEl ? etagEl.textContent.replace(/"/g, '').trim() : `${Date.now()}`;
+
+      if (accept(path)) {
+        files.push({
+          path,
+          sha: etag,
+          size,
+        });
+      }
     }
+
+    const isTruncated = doc.querySelector('IsTruncated')?.textContent?.trim().toLowerCase() === 'true';
+    if (!isTruncated) break;
+
+    const nextToken = doc.querySelector('NextContinuationToken')?.textContent?.trim();
+    if (!nextToken || seenTokens.has(nextToken)) {
+      throw new Error('S3/R2 listing truncated without a valid continuation token.');
+    }
+    seenTokens.add(nextToken);
+    continuationToken = nextToken;
   }
 
   return files;

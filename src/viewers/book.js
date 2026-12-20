@@ -3,6 +3,7 @@
 // book, kept with your reading progress, and saved as Markdown (see app.js) so they
 // come back in the feed.
 import { loadFoliate } from '../lib/vendor.js';
+import { installBookSecurity } from './book-security.js';
 import { progress, saveProgress } from '../store.js';
 import { pushOverlay, closeAll, el, icon, toast, openSheet } from '../ui/overlay.js';
 import { askNote } from '../ui/highlight-note.js';
@@ -169,7 +170,11 @@ export async function openBook(item, blob, title, opts = {}) {
     Overlayer = foliate.Overlayer;
     view = document.createElement('foliate-view');
     area.append(view);
-    await view.open(new File([blob], item.name, { type: blob.type }));
+    // RO-96: refuse script items and strip code from chapter documents before
+    // foliate turns them into blob: iframes.
+    const book = await foliate.makeBook(new File([blob], item.name, { type: blob.type }));
+    installBookSecurity(book);
+    await view.open(book);
   } catch (err) {
     toggleChrome(true);
     status.textContent = '';

@@ -64,7 +64,9 @@ export function pushOverlay(close, { element = null, opener = document.activeEle
   // A full-screen overlay (a reader) keeps keyboard focus inside it, like a dialog.
   if (element) {
     element.inert = false;
-    entry.inerted = [...document.body.children].filter((el) => el !== element && !el.inert && el.tagName !== 'DIALOG' && el.id !== 'toast' && el.tagName !== 'SCRIPT');
+    // The update banner stays tappable over a full-screen overlay, so the user
+    // can still choose to update. Modal dialogs still block it.
+    entry.inerted = [...document.body.children].filter((el) => el !== element && !el.inert && el.tagName !== 'DIALOG' && el.id !== 'toast' && el.id !== 'sw-update-banner' && el.tagName !== 'SCRIPT');
     for (const el of entry.inerted) el.inert = true;
   }
   stack.push(entry);

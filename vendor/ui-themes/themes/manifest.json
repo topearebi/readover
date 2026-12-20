@@ -1,0 +1,795 @@
+{
+  "version": "2.1.0",
+  "defaultTheme": "earthy-forest",
+  "aliases": {
+    "earthy": "earthy-forest",
+    "forest": "earthy-forest",
+    "tabbed-manual": "earthy-forest",
+    "typewriter": "monograph",
+    "monograph-index": "monograph",
+    "botanical": "flowery",
+    "reading-lamp": "flowery",
+    "magic-midnight": "magic"
+  },
+  "defaultSound": {
+    "tap": {
+      "type": "bell",
+      "f": 660,
+      "ratios": [
+        1,
+        2
+      ],
+      "decay": 0.08,
+      "gain": 0.09
+    },
+    "success": {
+      "type": "bell",
+      "notes": [
+        523.25,
+        783.99
+      ],
+      "step": 0.07,
+      "ratios": [
+        1,
+        2
+      ],
+      "decay": 0.2,
+      "gain": 0.1
+    },
+    "error": {
+      "type": "bell",
+      "notes": [
+        311.13,
+        233.08
+      ],
+      "step": 0.09,
+      "ratios": [
+        1,
+        2
+      ],
+      "decay": 0.2,
+      "gain": 0.1
+    },
+    "complete": {
+      "type": "bell",
+      "notes": [
+        523.25,
+        659.25,
+        783.99
+      ],
+      "step": 0.09,
+      "ratios": [
+        1,
+        2
+      ],
+      "decay": 0.4,
+      "gain": 0.11
+    }
+  },
+  "themes": [
+    {
+      "id": "earthy-forest",
+      "name": "Earthy Forest",
+      "tagline": "Warm linen paper, deep moss, and low-glare calm",
+      "description": "Sun-dappled moss accents on warm parchment surfaces with soft organic corners and subtle botanical texture. Designed for calm, low-glare reading and steady everyday focus.",
+      "recommendedFor": [
+        "long reading",
+        "steady everyday focus",
+        "warm or mixed ambient light"
+      ],
+      "contract": "2.0",
+      "modes": [
+        "light",
+        "dark"
+      ],
+      "celebration": "leaves",
+      "sound": {
+        "tap": {
+          "type": "marimba",
+          "f": 392,
+          "decay": 0.08,
+          "gain": 0.12,
+          "clickHz": 1600
+        },
+        "success": {
+          "type": "marimba",
+          "notes": [
+            523.25,
+            659.25
+          ],
+          "step": 0.07,
+          "decay": 0.18,
+          "gain": 0.14,
+          "clickHz": 1500
+        },
+        "error": {
+          "type": "marimba",
+          "f": 246.94,
+          "fEnd": 196,
+          "decay": 0.16,
+          "gain": 0.14,
+          "clickHz": 900
+        },
+        "complete": {
+          "type": "marimba",
+          "notes": [
+            392,
+            493.88,
+            587.33,
+            783.99
+          ],
+          "step": 0.09,
+          "decay": 0.28,
+          "gain": 0.16,
+          "clickHz": 1400
+        }
+      },
+      "undecided": [],
+      "assets": {
+        "tokens": "themes/earthy-forest/tokens.css",
+        "font": "themes/earthy-forest/font.woff2",
+        "fontReading": "themes/earthy-forest/font-reading.woff2",
+        "motifs": "themes/earthy-forest/motifs.svg"
+      }
+    },
+    {
+      "id": "monograph",
+      "name": "Monograph",
+      "tagline": "Cool drafting paper, crisp ink, vermilion marks, and monospace type",
+      "description": "A drafting-office surface with sharp editorial corners, monospace as a first-class face, and no background pattern. Built for code, distraction-free writing, task management, dense lists, and fast drills.",
+      "recommendedFor": [
+        "code and technical writing",
+        "task management",
+        "long reading",
+        "dense reference work",
+        "rapid recall drills"
+      ],
+      "contract": "2.0",
+      "modes": [
+        "light",
+        "dark"
+      ],
+      "celebration": "stamp",
+      "sound": {
+        "tap": {
+          "type": "click",
+          "noiseHz": 2800,
+          "q": 2.2,
+          "bodyHz": 190,
+          "decay": 0.032,
+          "gain": 0.18
+        },
+        "success": {
+          "type": "click",
+          "noiseHz": 3400,
+          "q": 2.5,
+          "bodyHz": 420,
+          "decay": 0.045,
+          "gain": 0.16,
+          "bellHz": 1760
+        },
+        "error": {
+          "type": "click",
+          "noiseHz": 950,
+          "q": 1.5,
+          "bodyHz": 120,
+          "decay": 0.06,
+          "gain": 0.18
+        },
+        "complete": {
+          "type": "bell",
+          "f": 1975.5,
+          "ratios": [
+            1,
+            2.76
+          ],
+          "decay": 0.55,
+          "gain": 0.14
+        }
+      },
+      "undecided": [],
+      "assets": {
+        "tokens": "themes/monograph/tokens.css",
+        "font": "themes/monograph/font.woff2",
+        "fontMono": "themes/monograph/font-mono.woff2",
+        "fontMonoBold": "themes/monograph/font-mono-bold.woff2",
+        "fontReading": "themes/monograph/font-reading.woff2"
+      }
+    },
+    {
+      "id": "flowery",
+      "name": "Flowery",
+      "tagline": "Pressed flowers, petal blush, and deep mulberry ink",
+      "description": "Warm scrapbook paper with petal corners, a faint blossom pattern, and berry-rose marks. Made to feel hand-kept and homely while staying easy to read.",
+      "recommendedFor": [
+        "long reading",
+        "journalling and planning",
+        "light task and list use",
+        "gentle focus sessions",
+        "personal and craft spaces"
+      ],
+      "contract": "2.0",
+      "modes": [
+        "light",
+        "dark"
+      ],
+      "celebration": "petals",
+      "sound": {
+        "tap": {
+          "type": "bell",
+          "f": 880,
+          "ratios": [
+            1,
+            2
+          ],
+          "decay": 0.09,
+          "gain": 0.09
+        },
+        "success": {
+          "type": "bell",
+          "notes": [
+            659.25,
+            987.77
+          ],
+          "step": 0.06,
+          "ratios": [
+            1,
+            2,
+            3
+          ],
+          "decay": 0.22,
+          "gain": 0.1
+        },
+        "error": {
+          "type": "bell",
+          "notes": [
+            440,
+            392
+          ],
+          "step": 0.07,
+          "ratios": [
+            1,
+            1.5
+          ],
+          "decay": 0.16,
+          "gain": 0.1
+        },
+        "complete": {
+          "type": "bell",
+          "notes": [
+            523.25,
+            659.25,
+            783.99,
+            1046.5
+          ],
+          "step": 0.08,
+          "ratios": [
+            1,
+            2
+          ],
+          "decay": 0.42,
+          "gain": 0.11
+        }
+      },
+      "undecided": [],
+      "assets": {
+        "tokens": "themes/flowery/tokens.css",
+        "font": "themes/flowery/font.woff2",
+        "fontReading": "themes/flowery/font-reading.woff2",
+        "motifs": "themes/flowery/motifs.svg"
+      }
+    },
+    {
+      "id": "magic",
+      "name": "Magic",
+      "tagline": "Midnight indigo, gold leaf, and intricate order",
+      "description": "Deep indigo surfaces with warm parchment ink, a gold-leaf accent, jewel-toned states and a faint constellation lattice. The systemic magic of craft and precision, for working in the dark.",
+      "recommendedFor": [
+        "night-time reading",
+        "deep low-light focus",
+        "reference and analysis",
+        "late-night creative work"
+      ],
+      "contract": "2.0",
+      "modes": [
+        "dark"
+      ],
+      "celebration": "stars",
+      "sound": {
+        "tap": {
+          "type": "bell",
+          "f": 528,
+          "ratios": [
+            1,
+            2.41
+          ],
+          "decay": 0.14,
+          "gain": 0.1
+        },
+        "success": {
+          "type": "bell",
+          "notes": [
+            432,
+            648
+          ],
+          "step": 0.08,
+          "ratios": [
+            1,
+            2.41,
+            3.98
+          ],
+          "decay": 0.35,
+          "gain": 0.11
+        },
+        "error": {
+          "type": "bell",
+          "notes": [
+            288,
+            256
+          ],
+          "step": 0.09,
+          "ratios": [
+            1,
+            1.85
+          ],
+          "decay": 0.22,
+          "gain": 0.11
+        },
+        "complete": {
+          "type": "bell",
+          "notes": [
+            324,
+            432,
+            648,
+            864
+          ],
+          "step": 0.11,
+          "ratios": [
+            1,
+            2.41,
+            3.98
+          ],
+          "decay": 0.75,
+          "gain": 0.12
+        }
+      },
+      "undecided": [],
+      "assets": {
+        "tokens": "themes/magic/tokens.css",
+        "font": "themes/magic/font.woff2",
+        "fontBold": "themes/magic/font-bold.woff2",
+        "fontReading": "themes/magic/font-reading.woff2",
+        "motifs": "themes/magic/motifs.svg"
+      }
+    }
+  ],
+  "tokens": {
+    "--theme-color": {
+      "role": "chrome",
+      "whenToUse": "Opaque 6-digit hex for <meta name=\"theme-color\"> and iOS status bar sync.",
+      "whenNotToUse": "Never use alpha channels or oklch() here."
+    },
+    "--bg-sunken": {
+      "role": "surface",
+      "whenToUse": "Recessed sidebars, navigation rails, and input wells in dense layouts (Hub, ReadOver).",
+      "whenNotToUse": "Do not use for primary page background or raised modals."
+    },
+    "--bg-canvas": {
+      "role": "surface",
+      "whenToUse": "Primary viewport background on <html>/<body>.",
+      "whenNotToUse": "Never use pure #000000 or #FFFFFF."
+    },
+    "--bg-surface": {
+      "role": "surface",
+      "whenToUse": "Default cards, panels, and reading sheets.",
+      "whenNotToUse": "Do not stack on top of --bg-elevated."
+    },
+    "--bg-elevated": {
+      "role": "surface",
+      "whenToUse": "Modals, popovers, dropdowns, and raised interactive cards.",
+      "whenNotToUse": "Do not use as the base page canvas."
+    },
+    "--text-primary": {
+      "role": "ink",
+      "whenToUse": "Primary body copy, headings, and reading text.",
+      "whenNotToUse": "Do not place on filled --accent or --status-* buttons.",
+      "contrastPairs": [
+        "--bg-canvas",
+        "--bg-surface",
+        "--highlight-bg"
+      ]
+    },
+    "--text-secondary": {
+      "role": "ink",
+      "whenToUse": "Subheadings, field labels, and supporting descriptions.",
+      "whenNotToUse": "Avoid for long-form reading paragraphs.",
+      "contrastPairs": [
+        "--bg-canvas"
+      ]
+    },
+    "--text-muted": {
+      "role": "ink",
+      "whenToUse": "Timestamps, metadata, and secondary captions.",
+      "whenNotToUse": "Do not use for primary actions or critical warnings.",
+      "contrastPairs": [
+        "--bg-canvas"
+      ]
+    },
+    "--border-subtle": {
+      "role": "border",
+      "whenToUse": "Hairline dividers and passive card outlines.",
+      "whenNotToUse": "Do not rely on it for interactive control boundaries."
+    },
+    "--border-strong": {
+      "role": "border",
+      "whenToUse": "Active inputs, toggles, and emphasized structural borders.",
+      "whenNotToUse": "Do not use for keyboard focus rings (use --focus-ring).",
+      "contrastPairs": [
+        "--bg-canvas"
+      ]
+    },
+    "--focus-ring": {
+      "role": "border",
+      "whenToUse": "Keyboard :focus-visible outlines.",
+      "whenNotToUse": "Do not hide or override with outline: none without replacement.",
+      "contrastPairs": [
+        "--bg-canvas"
+      ]
+    },
+    "--accent": {
+      "role": "action",
+      "whenToUse": "Primary CTA fills, active states, and links.",
+      "whenNotToUse": "Never pair with hardcoded white text; always pair with --accent-ink.",
+      "contrastPairs": [
+        "--bg-canvas"
+      ]
+    },
+    "--accent-hover": {
+      "role": "action",
+      "whenToUse": "Hover and pressed states on --accent controls.",
+      "whenNotToUse": "Do not use as a resting background."
+    },
+    "--accent-soft": {
+      "role": "action",
+      "whenToUse": "Tinted washes for selected rows, active pills, and subtle badges.",
+      "whenNotToUse": "Do not use as a high-emphasis CTA fill."
+    },
+    "--accent-ink": {
+      "role": "ink",
+      "whenToUse": "Foreground text and icons on --accent and --accent-hover.",
+      "whenNotToUse": "Do not use on --bg-canvas.",
+      "contrastPairs": [
+        "--accent"
+      ]
+    },
+    "--status-ok": {
+      "role": "feedback",
+      "whenToUse": "Positive state fills (Reflex correct, task done). Always pair with an icon or text.",
+      "whenNotToUse": "Never rely on color alone in green themes."
+    },
+    "--status-ok-ink": {
+      "role": "ink",
+      "whenToUse": "Foreground text/icons on --status-ok.",
+      "whenNotToUse": "Do not hardcode white or black.",
+      "contrastPairs": [
+        "--status-ok"
+      ]
+    },
+    "--status-err": {
+      "role": "feedback",
+      "whenToUse": "Destructive actions, validation errors, and Reflex misses.",
+      "whenNotToUse": "Do not use for neutral alerts."
+    },
+    "--status-err-ink": {
+      "role": "ink",
+      "whenToUse": "Foreground text/icons on --status-err.",
+      "whenNotToUse": "Do not hardcode white or black.",
+      "contrastPairs": [
+        "--status-err"
+      ]
+    },
+    "--status-warn": {
+      "role": "feedback",
+      "whenToUse": "Caution banners, countdown warnings, and pending states.",
+      "whenNotToUse": "Do not use for destructive errors."
+    },
+    "--status-warn-ink": {
+      "role": "ink",
+      "whenToUse": "Foreground text/icons on --status-warn.",
+      "whenNotToUse": "Do not assume light ink; yellow fills require dark ink.",
+      "contrastPairs": [
+        "--status-warn"
+      ]
+    },
+    "--font-ui": {
+      "role": "typography",
+      "whenToUse": "All interface text: body, headings, labels, and controls.",
+      "whenNotToUse": "Do not use for long-form reading (use --font-reading) or replace with a hardcoded family."
+    },
+    "--font-mono": {
+      "role": "typography",
+      "whenToUse": "Timers, counters, code, and columns of figures.",
+      "whenNotToUse": "Do not use for body copy or labels. No mono font file is bundled, so glyphs vary by device."
+    },
+    "--radius-sm": {
+      "role": "geometry",
+      "whenToUse": "Inputs, tags, and compact controls.",
+      "whenNotToUse": "Do not use on cards or modals."
+    },
+    "--radius-md": {
+      "role": "geometry",
+      "whenToUse": "Cards, panels, and buttons.",
+      "whenNotToUse": "Do not use on modals or drawers (use --radius-lg)."
+    },
+    "--radius-lg": {
+      "role": "geometry",
+      "whenToUse": "Modals, drawers, and prominent containers.",
+      "whenNotToUse": "Do not use on small controls, where it distorts the shape."
+    },
+    "--border-width": {
+      "role": "elevation",
+      "whenToUse": "Stroke width for card, input, and divider borders.",
+      "whenNotToUse": "Do not use for the keyboard focus outline (core.css fixes it at 2px)."
+    },
+    "--shadow-elevated": {
+      "role": "elevation",
+      "whenToUse": "Layers that float on --bg-elevated: modals, popovers, dropdowns.",
+      "whenNotToUse": "Do not use on flat cards, or as a colored glow."
+    },
+    "--motion-duration": {
+      "role": "motion",
+      "whenToUse": "Base transition time. Transitions normally use --motion-time, which is this value scaled by --motion-scalar.",
+      "whenNotToUse": "Do not use it unscaled in transitions: that skips motion profiles and reduced motion."
+    },
+    "--motion-ease": {
+      "role": "motion",
+      "whenToUse": "Easing curve for transitions and entrances.",
+      "whenNotToUse": "Do not replace with a hardcoded curve."
+    },
+    "--motion-scalar": {
+      "role": "motion",
+      "whenToUse": "Time multiplier, set by data-motion-profile on <body> and by reduced motion.",
+      "whenNotToUse": "Do not set it in app CSS."
+    },
+    "--motion-distance": {
+      "role": "motion",
+      "whenToUse": "Multiply every movement distance by this, e.g. calc(12px * var(--motion-distance)).",
+      "whenNotToUse": "Do not set it in app CSS or hardcode movement distances."
+    },
+    "--font-reading": {
+      "role": "reading",
+      "whenToUse": "Long-form passages in Reading Mode (ReadOver).",
+      "whenNotToUse": "Do not use for controls. The named serif is not bundled: without a local copy it falls back to a per-theme serif stack."
+    },
+    "--reading-line-height": {
+      "role": "reading",
+      "whenToUse": "Line height for --font-reading passages.",
+      "whenNotToUse": "Do not use for UI labels, buttons, or dense lists."
+    },
+    "--highlight-bg": {
+      "role": "reading",
+      "whenToUse": "Background for highlighted or currently-read text, with --text-primary.",
+      "whenNotToUse": "Do not use for buttons, selection states (use --accent-soft), or warnings."
+    },
+    "--bg-pattern": {
+      "role": "ambient",
+      "whenToUse": "Optional background-image on the app canvas (Rally, Hub). Monograph sets it to none.",
+      "whenNotToUse": "Do not apply in ReadOver or behind long-form text."
+    },
+    "--status-info": {
+      "role": "feedback",
+      "whenToUse": "Neutral notices and help, with --status-info-ink.",
+      "whenNotToUse": "Do not use for success, warnings or errors."
+    },
+    "--status-info-ink": {
+      "role": "ink",
+      "whenToUse": "Text and icons on --status-info.",
+      "whenNotToUse": "Do not use elsewhere."
+    },
+    "--status-ok-text": {
+      "role": "feedback",
+      "whenToUse": "Success-coloured text, labels and icons placed on a surface, where a fill would be too heavy. Defaults to a readable mix of --status-ok and the theme ink.",
+      "whenNotToUse": "Do not use as a fill (use --status-ok with --status-ok-ink), and never as the only cue for a state."
+    },
+    "--status-err-text": {
+      "role": "feedback",
+      "whenToUse": "Error-coloured text, labels and icons on a surface, for inline validation or destructive wording.",
+      "whenNotToUse": "Do not use as a fill (use --status-err with --status-err-ink), and never as the only cue for a state."
+    },
+    "--status-warn-text": {
+      "role": "feedback",
+      "whenToUse": "Warning-coloured text, labels and icons on a surface. The warning fill is too light to read as text on the canvas, so use this instead.",
+      "whenNotToUse": "Do not use as a fill (use --status-warn with --status-warn-ink), and never as the only cue for a state."
+    },
+    "--status-info-text": {
+      "role": "feedback",
+      "whenToUse": "Info-coloured text, labels and icons on a surface.",
+      "whenNotToUse": "Do not use as a fill (use --status-info with --status-info-ink), and never as the only cue for a state."
+    },
+    "--category-1": {
+      "role": "category",
+      "whenToUse": "Telling groups apart (blue family), as a fill or as text on canvas and surface.",
+      "whenNotToUse": "Never carry meaning by colour alone, and do not use for status."
+    },
+    "--category-2": {
+      "role": "category",
+      "whenToUse": "Telling groups apart (green family), as a fill or as text on canvas and surface.",
+      "whenNotToUse": "Never carry meaning by colour alone, and do not use for status."
+    },
+    "--category-3": {
+      "role": "category",
+      "whenToUse": "Telling groups apart (orange family), as a fill or as text on canvas and surface.",
+      "whenNotToUse": "Never carry meaning by colour alone, and do not use for status."
+    },
+    "--category-4": {
+      "role": "category",
+      "whenToUse": "Telling groups apart (purple family), as a fill or as text on canvas and surface.",
+      "whenNotToUse": "Never carry meaning by colour alone, and do not use for status."
+    },
+    "--category-5": {
+      "role": "category",
+      "whenToUse": "Telling groups apart (rose family), as a fill or as text on canvas and surface.",
+      "whenNotToUse": "Never carry meaning by colour alone, and do not use for status."
+    },
+    "--category-6": {
+      "role": "category",
+      "whenToUse": "Telling groups apart (teal family), as a fill or as text on canvas and surface.",
+      "whenNotToUse": "Never carry meaning by colour alone, and do not use for status."
+    },
+    "--category-ink": {
+      "role": "ink",
+      "whenToUse": "Text and icons on any --category fill.",
+      "whenNotToUse": "Do not use elsewhere."
+    },
+    "--state-hover": {
+      "role": "state",
+      "whenToUse": "See-through layer over a neutral surface on hover.",
+      "whenNotToUse": "Do not use on accent fills (use --accent-hover)."
+    },
+    "--state-pressed": {
+      "role": "state",
+      "whenToUse": "See-through layer over a neutral surface while pressed.",
+      "whenNotToUse": "Do not use as a resting background."
+    },
+    "--disabled-bg": {
+      "role": "state",
+      "whenToUse": "Fill of a disabled control.",
+      "whenNotToUse": "Do not use for readable content."
+    },
+    "--disabled-ink": {
+      "role": "state",
+      "whenToUse": "Text of a disabled control.",
+      "whenNotToUse": "Do not use for text people need to read."
+    },
+    "--selection-bg": {
+      "role": "state",
+      "whenToUse": "Selected text, with --selection-ink.",
+      "whenNotToUse": "Do not use for selected rows (use --accent-soft)."
+    },
+    "--selection-ink": {
+      "role": "ink",
+      "whenToUse": "Text on --selection-bg.",
+      "whenNotToUse": "Do not use elsewhere."
+    },
+    "--link": {
+      "role": "action",
+      "whenToUse": "Link text (applied by core.css).",
+      "whenNotToUse": "Do not use for button fills."
+    },
+    "--link-visited": {
+      "role": "action",
+      "whenToUse": "Visited link text (applied by core.css).",
+      "whenNotToUse": "Do not use for anything else."
+    },
+    "--bg-scrim": {
+      "role": "surface",
+      "whenToUse": "Veil behind a modal or drawer.",
+      "whenNotToUse": "Do not use as a surface."
+    },
+    "--shadow-1": {
+      "role": "elevation",
+      "whenToUse": "Resting shadow of a card.",
+      "whenNotToUse": "Do not use for floating layers (use --shadow-elevated)."
+    },
+    "--radius-xs": {
+      "role": "geometry",
+      "whenToUse": "Keycaps and very small controls.",
+      "whenNotToUse": "Do not use on inputs or cards."
+    },
+    "--radius-pill": {
+      "role": "geometry",
+      "whenToUse": "Pills and segmented controls.",
+      "whenNotToUse": "Do not use on cards."
+    },
+    "--font-size-2xs": {
+      "role": "typography",
+      "whenToUse": "Text size 0.6875rem.",
+      "whenNotToUse": "Do not hardcode sizes."
+    },
+    "--font-size-xs": {
+      "role": "typography",
+      "whenToUse": "Text size 0.75rem.",
+      "whenNotToUse": "Do not hardcode sizes."
+    },
+    "--font-size-sm": {
+      "role": "typography",
+      "whenToUse": "Text size 0.875rem.",
+      "whenNotToUse": "Do not hardcode sizes."
+    },
+    "--font-size-md": {
+      "role": "typography",
+      "whenToUse": "Text size 1rem.",
+      "whenNotToUse": "Do not hardcode sizes."
+    },
+    "--font-size-lg": {
+      "role": "typography",
+      "whenToUse": "Text size 1.125rem.",
+      "whenNotToUse": "Do not hardcode sizes."
+    },
+    "--font-size-xl": {
+      "role": "typography",
+      "whenToUse": "Text size 1.375rem.",
+      "whenNotToUse": "Do not hardcode sizes."
+    },
+    "--font-size-2xl": {
+      "role": "typography",
+      "whenToUse": "Text size 1.75rem.",
+      "whenNotToUse": "Do not hardcode sizes."
+    },
+    "--space-1": {
+      "role": "spacing",
+      "whenToUse": "Gaps and padding, 0.25rem.",
+      "whenNotToUse": "Do not hardcode spacing."
+    },
+    "--space-2": {
+      "role": "spacing",
+      "whenToUse": "Gaps and padding, 0.5rem.",
+      "whenNotToUse": "Do not hardcode spacing."
+    },
+    "--space-3": {
+      "role": "spacing",
+      "whenToUse": "Gaps and padding, 0.75rem.",
+      "whenNotToUse": "Do not hardcode spacing."
+    },
+    "--space-4": {
+      "role": "spacing",
+      "whenToUse": "Gaps and padding, 1rem.",
+      "whenNotToUse": "Do not hardcode spacing."
+    },
+    "--space-6": {
+      "role": "spacing",
+      "whenToUse": "Gaps and padding, 1.5rem.",
+      "whenNotToUse": "Do not hardcode spacing."
+    },
+    "--space-8": {
+      "role": "spacing",
+      "whenToUse": "Gaps and padding, 2rem.",
+      "whenNotToUse": "Do not hardcode spacing."
+    },
+    "--font-cjk-sans": {
+      "role": "typography",
+      "whenToUse": "The CJK end of a sans font stack; set lang on the text.",
+      "whenNotToUse": "Do not use alone for Latin text."
+    },
+    "--font-cjk-serif": {
+      "role": "typography",
+      "whenToUse": "The CJK end of a serif reading stack.",
+      "whenNotToUse": "Do not use alone for Latin text."
+    },
+    "--motion-time": {
+      "role": "motion",
+      "whenToUse": "Duration to use in transitions; already scaled by motion profile.",
+      "whenNotToUse": "Do not set it in app CSS."
+    },
+    "--motion-shift-sm": {
+      "role": "motion",
+      "whenToUse": "Small movement distance, 0 under reduced motion.",
+      "whenNotToUse": "Do not set it in app CSS."
+    },
+    "--motion-shift-md": {
+      "role": "motion",
+      "whenToUse": "Medium movement distance, 0 under reduced motion.",
+      "whenNotToUse": "Do not set it in app CSS."
+    }
+  }
+}

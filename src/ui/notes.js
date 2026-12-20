@@ -1,7 +1,7 @@
 // Notes: the place to work on notes, separate from reading. Browse by library and
 // folder, search everything, open a note to edit it, link it, move it or delete it.
 import * as store from '../store.js';
-import { displayName, canWrite, sourceNotesZip, moveNotesBetweenSources, DEVICE_ID } from '../library.js';
+import { displayName, canWrite, sourceNotesZip, moveNotesBetweenSources, formatMoveSummary, DEVICE_ID } from '../library.js';
 import { entries, search, coverage, downloadAll } from '../notes-index.js';
 import { dataHome } from '../sync.js';
 import { el, icon, toast } from './overlay.js';
@@ -239,12 +239,12 @@ export function initNotes(app) {
     const targetFolder = folderInput.value.trim();
     toast('Moving notes…');
     try {
-      const count = await moveNotesBetweenSources(fromSourceId, targetId, {
+      const result = await moveNotesBetweenSources(fromSourceId, targetId, {
         noteKeys: keysToMove,
         targetFolder,
         onProgress: (m) => toast(m),
       });
-      toast(`Moved ${count} ${count === 1 ? 'note' : 'notes'}`);
+      toast(formatMoveSummary(result));
       exitSelectMode();
       render();
     } catch (err) {

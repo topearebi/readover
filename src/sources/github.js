@@ -130,6 +130,29 @@ export async function putFile(src, path, text, sha, message) {
   return data.content?.sha || null;
 }
 
+/** Create or update a binary file (Blob, ArrayBuffer, or Uint8Array). Returns the new blob sha. */
+export async function putBinaryFile(src, path, data, sha, message) {
+  const bytes =
+    data instanceof Uint8Array
+      ? data
+      : data instanceof ArrayBuffer
+        ? new Uint8Array(data)
+        : new Uint8Array(await data.arrayBuffer());
+  const body = {
+    message: message || `Readover: update ${path}`,
+    content: encodeBase64Bytes(bytes),
+    branch: src.branch || 'main',
+  };
+  if (sha) body.sha = sha;
+  const res = await gh(src, `${repoUrl(src)}/contents/${encodePath(path)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const out = await res.json();
+  return out.content?.sha || null;
+}
+
 /** Read-modify-write with one retry on a stale sha (409/422). */
 export async function updateFile(src, path, transform, message) {
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -146,11 +169,14 @@ export async function updateFile(src, path, transform, message) {
   return null;
 }
 
-function encodeBase64Utf8(str) {
-  const bytes = new TextEncoder().encode(str);
+function encodeBase64Bytes(bytes) {
   let bin = '';
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(bin);
+}
+
+function encodeBase64Utf8(str) {
+  return encodeBase64Bytes(new TextEncoder().encode(str));
 }
 
 function decodeBase64Utf8(b64) {

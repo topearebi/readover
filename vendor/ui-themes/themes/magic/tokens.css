@@ -1,0 +1,106 @@
+/* ==========================================================================
+   ui-themes 2.0 — Magic (night only)
+   Strong systemic magic: a scholar-craftsman's study at night. Deep indigo
+   and gold leaf, jewel-toned states, a constellation lattice. Craft and
+   precision, deliberately human rather than machine-uniform.
+   Night only, so everything lives in one block with color-scheme: dark.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Spectral";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./font.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Spectral";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./font-bold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./font-reading.woff2") format("woff2");
+}
+
+@layer ui-themes.theme {
+  [data-theme="magic"] {
+    color-scheme: dark;
+
+    /* --- Browser Chrome (1) --- */
+    --theme-color: #0f101e;
+
+    /* --- Surfaces (4) --- */
+    --bg-sunken: oklch(14.5% 0.026 282);
+    --bg-canvas: oklch(18.0% 0.030 282);
+    --bg-surface: oklch(22.0% 0.034 282);
+    --bg-elevated: oklch(26.0% 0.038 282);
+
+    /* --- Ink (3) --- */
+    --text-primary: oklch(92.0% 0.018 85);
+    --text-secondary: oklch(84.0% 0.022 285);
+    --text-muted: oklch(79.0% 0.024 285);
+
+    /* --- Borders & Focus (3) --- */
+    --border-subtle: oklch(31.0% 0.034 282);
+    --border-strong: oklch(58.0% 0.044 284);
+    --focus-ring: oklch(90.0% 0.020 85);
+
+    /* --- Action (4) --- */
+    --accent: oklch(82.0% 0.125 95);
+    --accent-hover: oklch(87.0% 0.110 95);
+    --accent-soft: oklch(30.0% 0.058 82);
+    --accent-ink: oklch(18.0% 0.032 282);
+
+    /* --- Feedback (6, plus info) --- */
+    --status-ok: oklch(84.0% 0.095 180);
+    --status-ok-ink: oklch(16.0% 0.030 180);
+    --status-err: oklch(78.0% 0.115 20);
+    --status-err-ink: oklch(13.0% 0.030 20);
+    --status-warn: oklch(84.0% 0.110 62);
+    --status-warn-ink: oklch(20.0% 0.040 60);
+    --status-info: oklch(78.0% 0.055 235);
+    --status-info-ink: oklch(16.0% 0.030 235);
+
+    /* --- Categories (7) --- */
+    --category-1: oklch(80.0% 0.100 268);
+    --category-2: oklch(83.0% 0.115 142);
+    --category-3: oklch(79.0% 0.118 42);
+    --category-4: oklch(80.0% 0.110 305);
+    --category-5: oklch(82.0% 0.110 355);
+    --category-6: oklch(81.0% 0.115 220);
+    --category-ink: oklch(14.0% 0.020 282);
+
+    /* --- Typography (2) --- */
+    --font-ui: "Spectral", "Iowan Old Style", Georgia, var(--font-cjk-serif, serif);
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+    /* --- Geometry (3) --- */
+    --radius-sm: 0.375rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+
+    /* --- Elevation (2) --- */
+    --border-width: 1px;
+    --shadow-elevated: 0 14px 36px oklch(6% 0.02 282 / 0.6);
+
+    /* --- Motion (4) --- */
+    --motion-duration: 260ms;
+    --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --motion-scalar: 1;
+    --motion-distance: 1;
+
+    /* --- Tier 2 Opt-In Modules --- */
+    --font-reading: "EB Garamond", "Adobe Garamond Pro", Garamond, var(--font-cjk-serif, serif);
+    --reading-line-height: 1.78;
+    --highlight-bg: oklch(35.0% 0.068 72);
+    --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg stroke='%23e9b94d' stroke-opacity='0.055' stroke-width='0.7' fill='none'%3E%3Cpath d='M0 0 L48 48 M48 0 L0 48'/%3E%3C/g%3E%3Cg fill='%23e9b94d' fill-opacity='0.12'%3E%3Ccircle cx='24' cy='24' r='1.4'/%3E%3Ccircle cx='0' cy='0' r='0.9'/%3E%3Ccircle cx='48' cy='0' r='0.9'/%3E%3Ccircle cx='0' cy='48' r='0.9'/%3E%3Ccircle cx='48' cy='48' r='0.9'/%3E%3C/g%3E%3Cpath d='M24 20l1.1 3.4 3.4 1.1-3.4 1.1-1.1 3.4-1.1-3.4-3.4-1.1 3.4-1.1z' fill='%23e9b94d' fill-opacity='0.14'/%3E%3C/svg%3E");
+  }
+}

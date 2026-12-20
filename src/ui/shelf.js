@@ -288,10 +288,12 @@ export function initShelf(app) {
     const files = Array.from(fileInput.files || []);
     if (!files.length) return;
     let count = 0;
+    let lastSourceId = null;
     for (const file of files) {
       try {
         toast(`Ingesting ${file.name}…`);
-        await saveBookToVault({ file });
+        const saved = await saveBookToVault({ file });
+        lastSourceId = saved?.sourceId || lastSourceId;
         count++;
       } catch (err) {
         console.error('Failed to ingest book', file.name, err);
@@ -300,7 +302,9 @@ export function initShelf(app) {
     }
     fileInput.value = '';
     if (count > 0) {
-      toast(`Added ${count} book${count === 1 ? '' : 's'} to library`);
+      const destSrc = lastSourceId ? store.getSource(lastSourceId) : null;
+      const where = destSrc?.name || (lastSourceId === 'device' ? 'This device' : 'library');
+      toast(`Added ${count} book${count === 1 ? '' : 's'} to ${where}`);
       render();
     }
   };

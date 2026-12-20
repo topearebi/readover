@@ -1,0 +1,6 @@
+{
+  "tap": { "type": "bell", "f": 660, "ratios": [1, 2], "decay": 0.08, "gain": 0.09 },
+  "success": { "type": "bell", "notes": [523.25, 783.99], "step": 0.07, "ratios": [1, 2], "decay": 0.2, "gain": 0.1 },
+  "error": { "type": "bell", "notes": [311.13, 233.08], "step": 0.09, "ratios": [1, 2], "decay": 0.2, "gain": 0.1 },
+  "complete": { "type": "bell", "notes": [523.25, 659.25, 783.99], "step": 0.09, "ratios": [1, 2], "decay": 0.4, "gain": 0.11 }
+}

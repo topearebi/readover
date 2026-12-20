@@ -25,6 +25,7 @@ import { ANCHOR_RE, extractHighlights } from './markdown.js';
 import { parseImport } from './imports.js';
 import * as dataSync from './sync.js';
 import { validateBinaryPayload, cloneBlob } from './utils/binary.js';
+import { toast } from './ui/overlay.js';
 
 export { formatGardenNoteBody, extractInsightComponents, addToSection, addRelatedLink };
 
@@ -55,19 +56,34 @@ export function notesHome() {
 export const newNotesHome = notesHome;
 
 /** The archive where acquired EPUBs, PDFs, and books are stored. */
+/** Whether a source can store binary book files (GitHub is excluded per decision 0002). */
+export function canStoreBooks(src) {
+  if (!src) return false;
+  if (src.type === 'device') return true;
+  if (src.type === 'github') return false;
+  if (src.type === 'local') return src.mode === 'handle';
+  return (src.type === 's3' || src.type === 'r2' || src.type === 'dropbox' || src.type === 'webdav') && library.canWrite(src);
+}
+
+/**
+ * The library where acquired/ingested books (EPUBs/PDFs) are stored.
+ * Defaults to S3/R2, then another book-capable library, else This device. Never GitHub.
+ */
 export function booksHome() {
   const prefs = store.getPrefs();
   const sources = store.getSources();
   const pick = (id) => {
     if (!id) return null;
     if (id === library.DEVICE_ID) return library.deviceSource(false) || { id: library.DEVICE_ID, type: 'device', name: 'This device', virtual: true };
-    return sources.find((s) => s.id === id && library.canWrite(s));
+    const found = sources.find((s) => s.id === id);
+    return canStoreBooks(found) ? found : null;
   };
   return (
     pick(prefs.booksHome) ||
     pick(prefs.acquiredBooksHome) ||
     sources.find((s) => (s.type === 's3' || s.type === 'r2') && library.canWrite(s)) ||
-    notesHome()
+    sources.find((s) => s.type !== 'device' && canStoreBooks(s)) ||
+    library.deviceSource(true)
   );
 }
 
@@ -131,7 +147,14 @@ export async function saveBookToVault({ blob, file, filename, title = '', author
   const { body: validatedPayload, size: payloadSize } = await validateBinaryPayload(rawPayload);
 
   const actualFilename = filename || file?.name || '';
-  const targetSource = sourceId ? (store.getSource(sourceId) || booksHome()) : booksHome();
+  const requestedSource = sourceId ? store.getSource(sourceId) : null;
+  let targetSource = requestedSource || booksHome();
+  if (!canStoreBooks(targetSource)) {
+    targetSource = library.deviceSource(true);
+  }
+  if (targetSource.type === 'device') {
+    targetSource = library.deviceSource(true);
+  }
   const ext = format === 'pdf' ? 'pdf' : (format === 'epub' ? 'epub' : (actualFilename?.split('.').pop()?.toLowerCase() || 'epub'));
   const safeFilename = actualFilename || (title ? `${String(title).replace(/[^a-zA-Z0-9_\-]/g, '_')}.${ext}` : `book-${Date.now()}.${ext}`);
   const destFolder = folder != null ? String(folder).replace(/^\/+|\/+$/g, '') : booksFolder();
@@ -205,7 +228,95 @@ export async function saveBookToVault({ blob, file, filename, title = '', author
   } catch {}
 
   window.dispatchEvent(new CustomEvent('readover:shelf-refresh'));
+  if (targetSource.type === 'device' && typeof document !== 'undefined' && typeof document.getElementById === 'function' && document.getElementById('toast')) {
+    toast(`Saved "${title || safeFilename}" on This device`);
+  }
+
   return item;
+}
+
+/** Pick a non-colliding path in `targetFolder` so a shared/opened note never replaces an existing one. */
+async function uniqueIncomingNotePath(sourceId, targetFolder, filename) {
+  const pending = new Set((await store.outbox.all().catch(() => [])).map((p) => store.keyOf(p.sourceId, p.path)));
+  const dot = filename.lastIndexOf('.');
+  const stem = dot > 0 ? filename.slice(0, dot) : filename;
+  const ext = dot > 0 ? filename.slice(dot) : '';
+
+  let suffix = 1;
+  while (true) {
+    const candidateName = suffix === 1 ? filename : `${stem}-${suffix}${ext}`;
+    const candidatePath = targetFolder ? `${targetFolder}/${candidateName}` : candidateName;
+    const candidateKey = store.keyOf(sourceId, candidatePath);
+    const exists = (await store.items.get(candidateKey)) || pending.has(candidateKey);
+    if (!exists) return { path: candidatePath, name: candidateName, key: candidateKey };
+    suffix++;
+  }
+}
+
+/**
+ * Commits a shared or opened Markdown note file to the user's chosen notes library.
+ * On GitHub, queues in outbox (kept and sent later if offline).
+ * On write failure, keeps locally with a `local-unsent:` sha and informs the user.
+ */
+export async function commitIncomingNote(file, text) {
+  const title = file.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ');
+  const home = notesHome();
+  const base = notesFolder();
+  const hl = highlightsFolder();
+  const targetFolder = [base, hl].filter(Boolean).join('/');
+  const { path: targetPath, name: finalName, key: itemKey } = await uniqueIncomingNotePath(home.id, targetFolder, file.name);
+  const src = store.getSource(home.id) || home;
+  const canToast = typeof document !== 'undefined' && typeof document.getElementById === 'function' && Boolean(document.getElementById('toast'));
+
+  if (src && library.canWrite(src)) {
+    try {
+      const saved = await library.writeNote(src, targetPath, text);
+      const item = (saved && saved.key ? saved : await store.items.get(itemKey)) || {
+        key: itemKey,
+        sourceId: src.id,
+        path: targetPath,
+        folder: targetFolder,
+        name: finalName,
+        kind: 'note',
+        addedAt: Date.now(),
+      };
+      if (canToast) toast(`Saved “${title}” to notes`);
+      return { item, synced: true, error: null };
+    } catch (err) {
+      console.warn('Could not write note to remote sync adapter:', err);
+      const localSha = `local-unsent:${Date.now()}`;
+      const localItem = {
+        key: itemKey,
+        sourceId: src.id,
+        path: targetPath,
+        folder: targetFolder,
+        name: finalName,
+        kind: 'note',
+        sha: localSha,
+        addedAt: Date.now(),
+      };
+      await store.items.put(localItem);
+      await store.content.put({ key: itemKey, sourceId: src.id, sha: localSha, text });
+      if (canToast) toast(`Saved “${title}” on this device only (${err?.message || 'upload failed'})`);
+      return { item: localItem, synced: false, error: err };
+    }
+  }
+
+  const localSha = `local-unsent:${Date.now()}`;
+  const localItem = {
+    key: itemKey,
+    sourceId: home.id,
+    path: targetPath,
+    folder: targetFolder,
+    name: finalName,
+    kind: 'note',
+    sha: localSha,
+    addedAt: Date.now(),
+  };
+  await store.items.put(localItem);
+  await store.content.put({ key: itemKey, sourceId: home.id, sha: localSha, text });
+  if (canToast) toast(`Saved “${title}” on this device only`);
+  return { item: localItem, synced: false, error: null };
 }
 
 /* ---------- Making an insight ---------- */

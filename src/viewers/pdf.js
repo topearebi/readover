@@ -160,7 +160,12 @@ export async function openPdf(item, blob, title, opts = {}) {
   let lib;
   try {
     lib = await loadPdfJs();
-    doc = await lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
+    doc = await lib.getDocument({
+      data: new Uint8Array(await blob.arrayBuffer()),
+      // RO-96: the CSP forbids 'unsafe-eval'; PDF.js falls back to its
+      // interpreted font path instead of probing/compiling with Function().
+      isEvalSupported: false,
+    }).promise;
   } catch (err) {
     toggleChrome(true);
     status.textContent = '';

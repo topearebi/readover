@@ -1,0 +1,149 @@
+/* ==========================================================================
+   ui-themes 2.0 — Flowery (day and night)
+   A carefully kept scrapbook: pressed flowers, soft handmade paper, a favourite
+   pen.
+   Day: warm blush paper, deep mulberry ink and a berry-rose accent, with the
+   2.0 info and category colours.
+   Night: "Flowery after dark", a lamplit scrapbook (warm plum-rose surfaces
+   under petal-pink ink), designed, not derived.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Quicksand";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./font.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Lora";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./font-reading.woff2") format("woff2");
+}
+
+@layer ui-themes.theme {
+  [data-theme="flowery"] {
+    color-scheme: light;
+
+    /* --- Browser Chrome (1) --- */
+    --theme-color: #fcf0f0;
+
+    /* --- Surfaces (4) --- */
+    --bg-sunken: oklch(93.0% 0.016 20);
+    --bg-canvas: oklch(96.5% 0.012 22);
+    --bg-surface: oklch(98.4% 0.006 22);
+    --bg-elevated: oklch(99.2% 0.003 22);
+
+    /* --- Ink (3) --- */
+    --text-primary: oklch(23.0% 0.042 342);
+    --text-secondary: oklch(39.0% 0.040 342);
+    --text-muted: oklch(47.0% 0.032 345);
+
+    /* --- Borders & Focus (3) --- */
+    --border-subtle: oklch(86.5% 0.022 15);
+    --border-strong: oklch(58.0% 0.042 348);
+    --focus-ring: oklch(30.0% 0.030 342);
+
+    /* --- Action (4) --- */
+    --accent: oklch(43.0% 0.150 350);
+    --accent-hover: oklch(38.0% 0.145 350);
+    --accent-soft: oklch(92.5% 0.040 350);
+    --accent-ink: oklch(98.5% 0.004 20);
+
+    /* --- Feedback (6, plus info) --- */
+    --status-ok: oklch(46.0% 0.085 172);
+    --status-ok-ink: oklch(98.5% 0.005 172);
+    --status-err: oklch(44.0% 0.155 25);
+    --status-err-ink: oklch(98.5% 0.005 25);
+    --status-warn: oklch(80.0% 0.135 82);
+    --status-warn-ink: oklch(23.0% 0.032 78);
+    --status-info: oklch(46.0% 0.050 235);
+    --status-info-ink: oklch(98.5% 0.005 235);
+
+    /* --- Categories (7) --- */
+    --category-1: oklch(48.0% 0.105 265);
+    --category-2: oklch(50.0% 0.100 132);
+    --category-3: oklch(54.0% 0.120 55);
+    --category-4: oklch(47.0% 0.100 305);
+    --category-5: oklch(55.0% 0.120 356);
+    --category-6: oklch(50.0% 0.080 190);
+    --category-ink: oklch(98.0% 0.005 20);
+
+    /* --- Typography (2) --- */
+    --font-ui: "Quicksand", "Avenir Next", system-ui, -apple-system, var(--font-cjk-sans, sans-serif);
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+    /* --- Geometry (3) --- */
+    --radius-sm: 0.625rem;
+    --radius-md: 1.125rem;
+    --radius-lg: 1.5rem;
+
+    /* --- Elevation (2) --- */
+    --border-width: 1px;
+    --shadow-elevated: 0 10px 26px oklch(35% 0.05 350 / 0.10);
+
+    /* --- Motion (4) --- */
+    --motion-duration: 240ms;
+    --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --motion-scalar: 1;
+    --motion-distance: 1;
+
+    /* --- Tier 2 Opt-In Modules --- */
+    --font-reading: "Lora", Georgia, Gelasio, "DejaVu Serif", var(--font-cjk-serif, serif);
+    --reading-line-height: 1.78;
+    --highlight-bg: oklch(92.0% 0.065 86);
+    --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cg fill='%238c2960' fill-opacity='0.08'%3E%3Cellipse cx='18' cy='13.4' rx='2.1' ry='3.4'/%3E%3Cellipse cx='22.6' cy='18' rx='3.4' ry='2.1'/%3E%3Cellipse cx='18' cy='22.6' rx='2.1' ry='3.4'/%3E%3Cellipse cx='13.4' cy='18' rx='3.4' ry='2.1'/%3E%3Ccircle cx='18' cy='18' r='1.3'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  /* "Flowery after dark": a lamplit scrapbook. Colours restated; fonts,
+     geometry, motion and sound are inherited from the day block. */
+  [data-theme="flowery"][data-mode="dark"] {
+    color-scheme: dark;
+
+    --theme-color: #160f14;
+
+    --bg-sunken: oklch(14.0% 0.012 340);
+    --bg-canvas: oklch(18.0% 0.014 338);
+    --bg-surface: oklch(22.0% 0.016 338);
+    --bg-elevated: oklch(26.0% 0.016 338);
+
+    --text-primary: oklch(90.0% 0.020 340);
+    --text-secondary: oklch(82.0% 0.018 340);
+    --text-muted: oklch(79.0% 0.016 340);
+
+    --border-subtle: oklch(30.0% 0.014 340);
+    --border-strong: oklch(60.0% 0.020 340);
+    --focus-ring: oklch(90.0% 0.010 340);
+
+    --accent: oklch(79.0% 0.120 350);
+    --accent-hover: oklch(84.0% 0.100 350);
+    --accent-soft: oklch(30.0% 0.050 350);
+    --accent-ink: oklch(16.0% 0.040 350);
+
+    --status-ok: oklch(82.0% 0.085 172);
+    --status-ok-ink: oklch(16.0% 0.030 172);
+    --status-err: oklch(78.0% 0.110 25);
+    --status-err-ink: oklch(14.0% 0.030 25);
+    --status-warn: oklch(85.0% 0.120 82);
+    --status-warn-ink: oklch(22.0% 0.040 78);
+    --status-info: oklch(78.0% 0.050 226);
+    --status-info-ink: oklch(16.0% 0.030 226);
+
+    --category-1: oklch(78.5% 0.075 270);
+    --category-2: oklch(85.0% 0.070 132);
+    --category-3: oklch(81.0% 0.080 55);
+    --category-4: oklch(82.0% 0.070 305);
+    --category-5: oklch(88.0% 0.060 355);
+    --category-6: oklch(79.0% 0.065 190);
+    --category-ink: oklch(14.0% 0.015 340);
+
+    /* Optional colour overrides, tuned warm to the theme */
+    --bg-scrim: oklch(10.0% 0.012 340 / 0.6);
+    --shadow-1: 0 1px 2px oklch(8.0% 0.012 340 / 0.4);
+    --highlight-bg: color-mix(in oklab, var(--status-warn) 30%, var(--bg-surface));
+    --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cg fill='%23f0c9dd' fill-opacity='0.07'%3E%3Cellipse cx='18' cy='13.4' rx='2.1' ry='3.4'/%3E%3Cellipse cx='22.6' cy='18' rx='3.4' ry='2.1'/%3E%3Cellipse cx='18' cy='22.6' rx='2.1' ry='3.4'/%3E%3Cellipse cx='13.4' cy='18' rx='3.4' ry='2.1'/%3E%3Ccircle cx='18' cy='18' r='1.3'/%3E%3C/g%3E%3C/svg%3E");
+  }
+}

@@ -16,6 +16,8 @@ import { initSettings } from './ui/settings.js';
 import { initCompose } from './ui/compose.js';
 import { openSheet, toast, haptic, el, hasOverlay, closeTop, closeAll } from './ui/overlay.js';
 import { VERSION } from './version.js';
+import { applyThemePrefs, initTheme } from './theme.js';
+import { initSwUpdate } from './sw-update.js';
 import * as dataSync from './sync.js';
 import * as outbox from './outbox.js';
 import { initStatus } from './ui/status.js';
@@ -52,17 +54,8 @@ let actions, settings, compose, setup, captureApp;
 /* ---------------- Theme ---------------- */
 
 function applyTheme() {
-  const { theme } = store.getPrefs();
-  if (theme === 'system') delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = theme;
-  const paper = (typeof getComputedStyle === 'function' ? getComputedStyle(document.documentElement)?.getPropertyValue('--paper')?.trim() : '') || '#e8ebe3';
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
-    const media = m.getAttribute?.('media') || m.media || '';
-    if (theme === 'system') m.setAttribute('content', media.includes('dark') ? '#141816' : '#e8ebe3');
-    else m.setAttribute('content', paper || '#e8ebe3');
-  });
+  void applyThemePrefs(store.getPrefs()).catch(() => {});
 }
-window.matchMedia?.('(prefers-color-scheme: dark)')?.addEventListener?.('change', applyTheme);
 
 /* ---------------- Scope ---------------- */
 
@@ -1080,7 +1073,7 @@ export async function handleIncomingNoteFile(file) {
   if (!file) return;
   const title = file.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ');
   const text = await file.text();
-  const tempKey = `session:note|${file.name}`;
+  const tempKey = `session:note|${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}|${file.name}`;
   const item = {
     key: tempKey,
     sourceId: library.DEVICE_ID,
@@ -1097,37 +1090,12 @@ export async function handleIncomingNoteFile(file) {
     file,
     type: 'note',
     onCommit: async () => {
-      const home = insights.notesHome();
-      const base = insights.notesFolder?.() || '';
-      const hl = insights.highlightsFolder?.() || '';
-      const targetFolder = [base, hl].filter(Boolean).join('/');
-      const targetPath = targetFolder ? `${targetFolder}/${file.name}` : file.name;
-      const finalItem = {
-        key: store.keyOf(home.id, targetPath),
-        sourceId: home.id,
-        path: targetPath,
-        folder: targetFolder,
-        name: file.name,
-        kind: 'note',
-        addedAt: Date.now(),
-      };
-      await store.items.put(finalItem);
-      await store.content.put({ key: finalItem.key, sourceId: home.id, text });
+      const { item: finalItem } = await insights.commitIncomingNote(file, text);
       item.key = finalItem.key;
       item.sourceId = finalItem.sourceId;
       item.path = finalItem.path;
       item.folder = finalItem.folder;
       delete item.isExternalSession;
-
-      const src = store.getSource(home.id);
-      if (src && library.canWrite(src)) {
-        try {
-          await library.writeNote(finalItem, text);
-        } catch (e) {
-          console.warn('Could not write note to remote sync adapter:', e);
-        }
-      }
-      toast(`Saved “${title}” to notes`);
       window.dispatchEvent(new CustomEvent('readover:notes-changed'));
     },
     onDismiss: () => {
@@ -1695,7 +1663,7 @@ if (typeof window !== 'undefined') {
 initBootErrorTrap();
 
 async function boot() {
-  applyTheme();
+  void initTheme({ getPrefs: store.getPrefs, setPrefs: store.setPrefs }).catch(() => {});
   await store.migrateLegacy();
   initStatus({ openSettings: () => settings.open() });
   // Opened to save a clip (share sheet, bookmarklet, Shortcut)? Tidy the address and
@@ -1799,73 +1767,12 @@ async function boot() {
 }
 
 
-function setupServiceWorkerUpdates(registration) {
-  function showUpdatePrompt() {
-    const banner = document.getElementById('sw-update-banner');
-    if (!banner) return;
-    const updateVerEl = document.getElementById('sw-update-version');
-    if (updateVerEl) {
-      updateVerEl.textContent = `v${VERSION}`;
-    }
-    const updateTextEl = banner.querySelector('.sw-update-text');
-    if (updateTextEl && !updateVerEl) {
-      updateTextEl.textContent = `An update to Readover v${VERSION} is ready`;
-    }
-    banner.hidden = false;
-    banner.classList.add('is-visible');
-
-    const updateBtn = document.getElementById('sw-update-btn');
-    if (updateBtn) {
-      updateBtn.onclick = () => {
-        if (registration.waiting) {
-          registration.waiting.postMessage({ type: 'SKIP_WAITING' });
-        } else {
-          window.location.reload();
-        }
-      };
-    }
-
-    const dismissBtn = document.getElementById('sw-dismiss-btn');
-    if (dismissBtn) {
-      dismissBtn.onclick = () => {
-        banner.classList.remove('is-visible');
-        setTimeout(() => { banner.hidden = true; }, 250);
-      };
-    }
-  }
-
-  // If a worker is already waiting in background
-  if (registration.waiting) {
-    showUpdatePrompt();
-  }
-
-  registration.addEventListener('updatefound', () => {
-    const newWorker = registration.installing;
-    if (!newWorker) return;
-    newWorker.addEventListener('statechange', () => {
-      if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-        showUpdatePrompt();
-      }
-    });
-  });
-}
-
-let swRefreshing = false;
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (swRefreshing) return;
-    swRefreshing = true;
-    window.location.reload();
-  });
-}
-
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   // updateViaCache 'none': always check sw.js itself against the server.
+  // A new worker waits; only a tab where the user taps "Update now" reloads.
   navigator.serviceWorker
     .register('./sw.js', { updateViaCache: 'none' })
-    .then((reg) => {
-      setupServiceWorkerUpdates(reg);
-    })
+    .then((reg) => initSwUpdate({ registration: reg, toast }))
     .catch((err) => console.warn('Service worker not registered', err));
 }
 
