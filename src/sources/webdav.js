@@ -20,9 +20,6 @@ function cleanUrl(url) {
 function parseMultistatus(xmlText) {
   const parser = new DOMParser();
   const doc = parser.parseFromString(xmlText, 'application/xml');
-  if (doc.querySelector('parsererror')) {
-    throw new Error('WebDAV server returned invalid XML.');
-  }
   const responses = Array.from(doc.querySelectorAll('response, d\\:response, D\\:response'));
 
   return responses.map((r) => {
@@ -61,7 +58,6 @@ export async function listFiles(src, accept = () => true, onProgress = () => {})
   const rootPath = decodeURIComponent(rootParsed.pathname).replace(/\/+$/, '');
 
   const queue = [baseUrl];
-  const queued = new Set([baseUrl]);
   const visited = new Set();
   const files = [];
 
@@ -123,8 +119,7 @@ export async function listFiles(src, accept = () => true, onProgress = () => {})
 
       if (entry.isCollection) {
         const subDirUrl = `${baseUrl}/${encodeURI(relPath)}`;
-        if (!visited.has(subDirUrl) && !queued.has(subDirUrl)) {
-          queued.add(subDirUrl);
+        if (!visited.has(subDirUrl) && queue.length < 200) {
           queue.push(subDirUrl);
         }
       } else {

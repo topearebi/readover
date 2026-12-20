@@ -146,8 +146,6 @@ export async function saveAttachment(sourceOrId, relPath, blob) {
   const path = relPath.startsWith('/') ? relPath.slice(1) : relPath;
   const itemKey = store.keyOf(dest.id, path);
   let sha = `att:${Date.now()}`;
-  let uploaded = true;
-  let uploadError = null;
 
   try {
     if (dest.type === 'dropbox') {
@@ -161,18 +159,21 @@ export async function saveAttachment(sourceOrId, relPath, blob) {
       const { putFile } = await import('./sources/s3.js');
       await putFile(dest, path, cloneBlob(validatedBlob));
     } else if (dest.type === 'github') {
-      const { putBinaryFile } = await import('./sources/github.js');
-      const resSha = await putBinaryFile(dest, path, cloneBlob(validatedBlob), null, `Readover: add attachment ${path}`);
-      if (resSha) sha = resSha;
+      // Small attachments can be committed via GitHub API if needed
+      const { putFile } = await import('./sources/github.js');
+      const reader = new FileReader();
+      const base64 = await new Promise((res) => {
+        reader.onloadend = () => res(reader.result.split(',')[1]);
+        reader.readAsDataURL(cloneBlob(validatedBlob));
+      });
+      // GitHub API supports base64 encoding for binary
+      await putFile(dest, path, atob(base64), null, `Readover: add attachment ${path}`);
     } else if (dest.type === 'local') {
       const { writeBlob } = await import('./sources/local.js');
       await writeBlob(dest, path, cloneBlob(validatedBlob));
     }
   } catch (err) {
-    uploaded = false;
-    uploadError = err;
     console.warn('Remote attachment upload failed, caching locally:', err);
-    toast(`Upload failed: image saved on this device only, not in your library (${err?.message || 'unknown error'})`);
   }
 
   // Always cache locally in IndexedDB blobs store for instant zero-latency preview
@@ -180,11 +181,10 @@ export async function saveAttachment(sourceOrId, relPath, blob) {
     key: itemKey,
     sourceId: dest.id,
     sha,
-    localOnly: !uploaded,
     blob: cloneBlob(validatedBlob),
   });
 
-  return { path, key: itemKey, sourceId: dest.id, uploaded, uploadError };
+  return { path, key: itemKey, sourceId: dest.id };
 }
 
 /** Insert text at textarea selection */
@@ -216,19 +216,17 @@ export async function processAndSaveImage(file, textarea, getSource = () => null
 
     toast('Saving attachment…');
     const src = typeof getSource === 'function' ? getSource() : getSource;
-    const saved = await saveAttachment(src, relPath, blob);
+    await saveAttachment(src, relPath, blob);
 
     const markdown = `\n![${file.name.replace(/\.[^.]+$/, '') || 'Diagram'}](${relPath})\n`;
     if (textarea) {
       insertAtCursor(textarea, markdown);
     }
 
-    if (saved.uploaded) {
-      const kb = Math.round(size / 1024);
-      const origKb = Math.round(originalSize / 1024);
-      toast(`Image compressed and attached (${origKb}KB → ${kb}KB)`);
-    }
-    return { relPath, markdown, filename, uploaded: saved.uploaded };
+    const kb = Math.round(size / 1024);
+    const origKb = Math.round(originalSize / 1024);
+    toast(`Image compressed and attached (${origKb}KB → ${kb}KB)`);
+    return { relPath, markdown, filename };
   } catch (err) {
     toast(`Attachment failed: ${err.message}`);
     throw err;

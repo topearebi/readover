@@ -39,7 +39,7 @@ export function addToSection(text, heading, block) {
  * Transforms Obsidian citation callouts ([!quote], [!cite]) or blockquotes with source
  * attribution links into bounded, styled evidence cards with distinct typography and direct links.
  */
-export function transformCitationCards(root, noteAnchor = null, noteMeta = null) {
+function transformCitationCards(root, noteAnchor = null, noteMeta = null) {
 
   const bqs = [...root.querySelectorAll('blockquote')];
   for (const bq of bqs) {
@@ -103,25 +103,14 @@ export function transformCitationCards(root, noteAnchor = null, noteMeta = null)
       sourceLink.setAttribute('tabindex', '0');
       sourceLink.setAttribute('data-wikilink', targetLink);
       sourceLink.setAttribute('title', `Open original note: ${targetTitle || targetLink}`);
-      // The note's title is user text: keep it text, never markup.
-      const sourceTitle = document.createElement('span');
-      sourceTitle.className = 'citation-source-title';
-      sourceTitle.textContent = targetTitle || targetLink;
-      const sourceArrow = document.createElement('span');
-      sourceArrow.className = 'citation-arrow';
-      sourceArrow.setAttribute('aria-hidden', 'true');
-      sourceArrow.textContent = '↗';
-      sourceLink.append(sourceTitle, sourceArrow);
+      sourceLink.innerHTML = `<span class="citation-source-title">${targetTitle || targetLink}</span><span class="citation-arrow" aria-hidden="true">↗</span>`;
       head.appendChild(sourceLink);
     }
     card.appendChild(head);
 
     const quoteBody = document.createElement('blockquote');
     quoteBody.className = 'citation-card-quote';
-    // The quote keeps the note's already-sanitised markup; the raw fallback is text.
-    const quoteHtml = clone.innerHTML.trim();
-    if (quoteHtml) quoteBody.innerHTML = quoteHtml;
-    else quoteBody.textContent = rawText.trim();
+    quoteBody.innerHTML = clone.innerHTML.trim() || rawText.trim();
     card.appendChild(quoteBody);
 
     if (attributionHtml) {
@@ -144,25 +133,7 @@ export function transformCitationCards(root, noteAnchor = null, noteMeta = null)
       jumpBtn.className = 'btn btn-sm btn-jump-source';
       jumpBtn.setAttribute('data-book', bookRef);
       jumpBtn.setAttribute('data-at', bookAt);
-      // Book title and place are user text: build the label from text nodes.
-      const jumpIcon = document.createElement('span');
-      jumpIcon.className = 'jump-icon';
-      jumpIcon.setAttribute('aria-hidden', 'true');
-      jumpIcon.textContent = '📖';
-      const bookName = document.createElement('b');
-      bookName.textContent = bookTitle;
-      const parts = [jumpIcon, ' Jump to passage in ', bookName];
-      if (locDetail) {
-        const locEl = document.createElement('small');
-        locEl.textContent = `(${locDetail})`;
-        parts.push(' ', locEl);
-      }
-      const jumpArrow = document.createElement('span');
-      jumpArrow.className = 'jump-arrow';
-      jumpArrow.setAttribute('aria-hidden', 'true');
-      jumpArrow.textContent = '↗';
-      parts.push(' ', jumpArrow);
-      jumpBtn.append(...parts);
+      jumpBtn.innerHTML = `<span class="jump-icon" aria-hidden="true">📖</span> Jump to passage in <b>${bookTitle}</b>${locDetail ? ` <small>(${locDetail})</small>` : ''} <span class="jump-arrow" aria-hidden="true">↗</span>`;
       jumpRow.appendChild(jumpBtn);
       card.appendChild(jumpRow);
     }
@@ -596,6 +567,10 @@ export async function openNote(item, opts = {}) {
           titleEl.textContent = note.title;
           root.setAttribute('aria-label', note.title);
           prose = renderArticle();
+          try {
+            const conn = await connections(item);
+            showConnections(conn);
+          } catch {}
           opts.onSaved?.(item, text);
           showDock();
         },

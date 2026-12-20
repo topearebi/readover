@@ -7,7 +7,7 @@
 //   URLs include the version, so the file at a given URL never changes.
 // - GitHub API and raw files: never touched here; the app caches those itself.
 
-const SHELL_CACHE = 'readover-shell-v4.1.0';
+const SHELL_CACHE = 'readover-shell-v4.0.0';
 const VENDOR_CACHE = 'readover-vendor-v2';
 const NETWORK_TIMEOUT = 1500; // ms before falling back to the cached copy
 const SLOW_BACKOFF = 30000; // after a timeout, use the cache first for this long
@@ -17,19 +17,8 @@ const SHELL = [
   './',
   './manifest.json',
   './icons/icon.svg',
-  './vendor/ui-themes/js/theme-init.js',
-  './vendor/ui-themes/themes/all.css',
-  './vendor/ui-themes/tokens/contract.css',
-  './vendor/ui-themes/tokens/core.css',
-  './vendor/ui-themes/themes/manifest.json',
-  './vendor/ui-themes/js/resolve.js',
-  './vendor/ui-themes/js/theme-engine.js',
-  './vendor/ui-themes/js/appearance.js',
   './src/style.css',
-  './src/boot.js',
-  './src/theme.js',
   './src/app.js',
-  './src/sw-update.js',
   './src/version.js',
   './src/store.js',
   './src/library.js',
@@ -83,7 +72,6 @@ const SHELL = [
   './src/ui/appearance.js',
   './src/ui/observatory.js',
   './src/viewers/book.js',
-  './src/viewers/book-security.js',
   './src/viewers/pdf.js',
 ];
 const VENDOR = [
@@ -100,32 +88,12 @@ self.addEventListener('message', (event) => {
   }
 });
 
-async function precacheThemeTokens(cache) {
-  try {
-    const res = await cache.match('./vendor/ui-themes/themes/manifest.json');
-    if (!res) return;
-    const manifest = await res.json();
-    const tokens = (manifest.themes || [])
-      .map((theme) => theme.assets && theme.assets.tokens)
-      .filter(Boolean);
-    if (tokens.length) await cache.addAll(tokens.map((path) => './vendor/ui-themes/' + path));
-  } catch {
-    /* Non-fatal: the engine still loads tokens on demand when online. */
-  }
-}
-
 self.addEventListener('install', (event) => {
-  // No skipWaiting() here: a new worker installs but waits, so it never takes
-  // over a page the user is working in. The page asks it to take over only when
-  // the user taps "Update now" (see src/sw-update.js).
   event.waitUntil(
     Promise.all([
-      caches.open(SHELL_CACHE).then(async (c) => {
-        await c.addAll(SHELL.map((u) => new Request(u, { cache: 'no-cache' })));
-        await precacheThemeTokens(c);
-      }),
+      caches.open(SHELL_CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'no-cache' })))),
       caches.open(VENDOR_CACHE).then((c) => c.addAll(VENDOR)),
-    ])
+    ]).then(() => self.skipWaiting())
   );
 });
 
@@ -173,8 +141,7 @@ self.addEventListener('fetch', (event) => {
                 .replace(/[^a-z0-9_-]+/g, '-')
                 .replace(/^-+|-+$/g, '')
                 .slice(0, 30) || 'shared-note';
-              const stamp = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-              filename = `${baseName}-${stamp}.md`;
+              filename = `${baseName}.md`;
               blob = new Blob([noteContent], { type: 'text/markdown' });
             }
           }

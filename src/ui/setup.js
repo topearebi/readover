@@ -44,15 +44,11 @@ export function initSetup(app) {
         }
         await app.afterConnect(dest);
       }
-      const result = await library.moveDeviceNotes(dest, f.folder.value.trim(), (m) => toast(m));
+      const moved = await library.moveDeviceNotes(dest, f.folder.value.trim(), (m) => toast(m));
       if (dataSync.ensureDataHome()) dataSync.syncNow();
       localStorage.removeItem('readover.nudge.safe');
       closeTop();
-      if (result.failed.length > 0) {
-        toast(library.formatMoveSummary(result));
-      } else {
-        toast(result.moved ? `Your ${result.moved} ${result.moved === 1 ? 'note is' : 'notes are'} now in ${dest.owner}/${dest.repo}` : `Connected ${dest.owner}/${dest.repo}`);
-      }
+      toast(moved ? `Your ${moved} ${moved === 1 ? 'note is' : 'notes are'} now in ${dest.owner}/${dest.repo}` : `Connected ${dest.owner}/${dest.repo}`);
       await app.afterMove();
     } catch (err) {
       toast(err.message);

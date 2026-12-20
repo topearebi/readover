@@ -255,7 +255,6 @@ export function setToken(token) {
 // dataHome: id of the GitHub source that holds .readover/ ('' = this device only).
 const DEFAULT_PREFS = {
   theme: 'system',
-  visualTheme: 'earthy-forest',
   scope: 'all',
   folder: '',
   filter: 'all',
@@ -283,7 +282,6 @@ const DEFAULT_PREFS = {
 /** Preferences that follow you between devices. The rest (view filters, data home) are per device. */
 export const SYNCED_PREFS = [
   'theme',
-  'visualTheme',
   'highlightMix',
   'corsProxyUrl',
   'dropboxAppKey',
