@@ -11,7 +11,7 @@ import { openSheet, el, toast } from './overlay.js';
 import * as dataSync from '../sync.js';
 import * as outbox from '../outbox.js';
 import * as learn from '../learn.js';
-import { newNotesHome, notesHome, notesFolder, booksHome, booksFolder, highlightsFolder, attachmentsFolder } from '../insights.js';
+import { newNotesHome, notesHome, notesFolder, booksHome, booksFolder, highlightsFolder, attachmentsFolder, canStoreBooks } from '../insights.js';
 import { libraryTypes } from './types.js';
 import { bookmarkletCode } from '../clip.js';
 import { TOKEN_URL } from './setup.js';
@@ -202,11 +202,11 @@ export function initSettings(app) {
       const targetFolder = folderInput.value.trim();
       toast('Moving notes…');
       try {
-        const count = await library.moveNotesBetweenSources(src.id, targetId, {
+        const result = await library.moveNotesBetweenSources(src.id, targetId, {
           targetFolder,
           onProgress: (m) => toast(m),
         });
-        toast(`Moved ${count} ${count === 1 ? 'note' : 'notes'} successfully`);
+        toast(library.formatMoveSummary(result));
         app.sourcesChanged();
         renderSources();
         renderHighlightHome();
@@ -907,7 +907,7 @@ export function initSettings(app) {
       for (const s of s3Sources) {
         bookOptions.push(el('option', { value: s.id }, `Object Vault: ${displayName(s)}`));
       }
-      const otherWritable = sources.filter((s) => s.type !== 's3' && s.type !== 'r2' && s.type !== 'device' && canWriteSrc(s));
+      const otherWritable = sources.filter((s) => s.type !== 's3' && s.type !== 'r2' && s.type !== 'device' && canStoreBooks(s));
       for (const s of otherWritable) {
         bookOptions.push(el('option', { value: s.id }, `${displayName(s)} (${s.type})`));
       }
@@ -994,14 +994,32 @@ export function initSettings(app) {
   }
 
   /* ---- Reading Tab: Appearance & Habits ---- */
-  $('theme-select').onchange = (e) => {
-    store.setPrefs({ theme: e.target.value });
-    app.applyTheme();
-  };
   $('mix-select').onchange = (e) => store.setPrefs({ highlightMix: Number(e.target.value) });
   $('break-select').onchange = (e) => store.setPrefs({ breakAfter: Number(e.target.value) });
 
   /* ---- Reading Tab: Export Suite ---- */
+  const exportLocalBtn = $('export-local-data-btn');
+  if (exportLocalBtn) {
+    exportLocalBtn.onclick = async () => {
+      exportLocalBtn.disabled = true;
+      let url = '';
+      try {
+        const { blob, count, warnings } = await library.exportLocalDataZip();
+        url = URL.createObjectURL(blob);
+        const date = new Date().toISOString().slice(0, 10);
+        const a = el('a', { href: url, download: `readover-local-backup-${date}.zip` });
+        a.click();
+        const warnText = warnings.length ? ` (${warnings.length} skipped — see manifest.json)` : '';
+        toast(count ? `Exported ${count} local file${count === 1 ? '' : 's'}${warnText}` : 'Downloaded empty local backup (no local-only files)');
+      } catch (err) {
+        toast(`Export failed: ${err?.message || 'unknown error'}`);
+      } finally {
+        exportLocalBtn.disabled = false;
+        if (url) setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    };
+  }
+
   $('export-share-test-btn').onclick = async () => {
     if (navigator.share) {
       try {
@@ -1144,7 +1162,6 @@ export function initSettings(app) {
       const prefs = store.getPrefs();
       tokenInput.value = store.getToken();
       renderToken();
-      $('theme-select').value = prefs.theme;
       $('mix-select').value = String(prefs.highlightMix >= 0.7 ? 0.8 : prefs.highlightMix > 0 ? 0.5 : 0);
       form.hidden = true;
       renderSources();

@@ -1,0 +1,18 @@
+{
+  "id": "reading-room",
+  "name": "Reading Room",
+  "tagline": "Mahogany, racing green and gilt",
+  "description": "A Victorian British library in a modern interface: vellum and mahogany by day, racing green and gilt by night, with fine brass rules and serif type.",
+  "recommendedFor": ["digital bookshelves", "catalogues & collections", "evening browsing"],
+  "contract": "2.0",
+  "modes": ["light", "dark"],
+  "aliases": ["library", "bookshelf"],
+  "assets": { "tokens": "tokens.css", "font": "font.woff2", "fontBold": "font-bold.woff2", "fontReading": "font-reading.woff2" },
+  "celebration": "none",
+  "sound": {
+    "tap": { "type": "click", "noiseHz": 1300, "q": 1.2, "bodyHz": 150, "decay": 0.05, "gain": 0.17 },
+    "success": { "type": "bell", "notes": [329.63, 493.88], "step": 0.16, "ratios": [1, 2.76, 5.4], "decay": 0.6, "gain": 0.12 },
+    "error": { "type": "click", "noiseHz": 380, "q": 0.9, "bodyHz": 90, "decay": 0.16, "gain": 0.2 },
+    "complete": { "type": "bell", "notes": [415.3, 369.99, 329.63, 246.94], "step": 0.42, "ratios": [1, 2, 2.76], "decay": 0.8, "gain": 0.12 }
+  }
+}

@@ -1,0 +1,154 @@
+/* ==========================================================================
+   ui-themes v1.0.0 — Tier 1 Token Contract & Fallback Net
+   Layer order ensures themes override contract defaults, while keeping all
+   ui-themes rules safely below Tailwind CSS v4 @layer utilities.
+   ========================================================================== */
+
+@layer ui-themes.contract, ui-themes.theme, ui-themes.compat, ui-themes.motion, ui-themes.modes;
+
+@layer ui-themes.contract {
+  :root {
+    /* Native browser chrome (scrollbars, form controls, forced-colors) */
+    color-scheme: light;
+
+    /* --- Browser Chrome (1) --- */
+    /* Opaque 6-digit hex for <meta name="theme-color"> & iOS Safari 26+ status bar. Never use alpha. */
+    --theme-color: #f6f5f2;
+
+    /* --- Surfaces (4) --- */
+    /* Recessed sidebars, rails, and input wells (Hub, ReadOver). */
+    --bg-sunken: oklch(93.5% 0.006 85);
+    /* Primary page background. Avoid pure #000000 or #FFFFFF. */
+    --bg-canvas: oklch(97.0% 0.005 85);
+    /* Default cards, panels, and reading sheets. */
+    --bg-surface: oklch(99.0% 0.003 85);
+    /* Modals, popovers, and raised interactive cards. */
+    --bg-elevated: oklch(99.5% 0.002 85);
+
+    /* --- Ink (3) --- */
+    /* Primary body copy and headings. Target 7:1 WCAG AAA, >=4.5:1 AA, APCA |Lc| >= 75. */
+    --text-primary: oklch(21.0% 0.010 260);
+    /* Subheadings, labels, and supporting copy. Floor >=4.5:1 AA, APCA |Lc| >= 65. */
+    --text-secondary: oklch(40.0% 0.012 260);
+    /* Captions, timestamps, and metadata. Floor >=4.5:1 AA, APCA |Lc| >= 60. */
+    --text-muted: oklch(48.0% 0.010 260);
+
+    /* --- Borders & Focus (3) --- */
+    /* Hairline dividers and passive card outlines. */
+    --border-subtle: oklch(86.0% 0.008 85);
+    /* Active inputs and emphasized structural borders. Floor >=3:1 AA, APCA |Lc| >= 30. */
+    --border-strong: oklch(58.0% 0.012 260);
+    /* Keyboard focus-visible outline. Floor >=3:1 AA, APCA |Lc| >= 45. */
+    --focus-ring: oklch(48.0% 0.180 260);
+
+    /* --- Action (4) --- */
+    /* Primary CTA fill, active spotlight, and links. Floor >=4.5:1 on --bg-canvas. */
+    --accent: oklch(48.0% 0.180 260);
+    /* Hover/pressed state for --accent fills. */
+    --accent-hover: oklch(42.0% 0.160 260);
+    /* Soft tinted wash for selected rows, active pills, and subtle badges. */
+    --accent-soft: oklch(92.0% 0.030 260);
+    /* Guaranteed-contrast foreground text/icon on --accent. Never hardcode white. */
+    --accent-ink: oklch(98.5% 0.004 260);
+
+    /* --- Feedback (6, paired fill + foreground ink) --- */
+    /* Positive state fill (Reflex correct, task done). Always pair with icon/text. */
+    --status-ok: oklch(46.0% 0.120 150);
+    /* Foreground text/icon on --status-ok. Floor >=4.5:1 AA, APCA |Lc| >= 60. */
+    --status-ok-ink: oklch(98.5% 0.004 150);
+
+    /* Destructive/error state fill (Reflex miss, validation error). */
+    --status-err: oklch(49.0% 0.190 25);
+    /* Foreground text/icon on --status-err. Floor >=4.5:1 AA, APCA |Lc| >= 60. */
+    --status-err-ink: oklch(98.5% 0.004 25);
+
+    /* Caution/timer warning fill (Rally countdown, pending action). */
+    --status-warn: oklch(78.0% 0.155 80);
+    /* Foreground text/icon on --status-warn. Floor >=4.5:1 AA, APCA |Lc| >= 60. */
+    --status-warn-ink: oklch(22.0% 0.030 80);
+
+    /* --- Typography (2) --- */
+    /* Primary UI font stack; must end with native CJK stack via --font-cjk-sans. */
+    --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, var(--font-cjk-sans, sans-serif);
+    /* Monospace stack for timers, code blocks, and counters. */
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+    /* --- Geometry (3) --- */
+    /* Inputs, tags, and compact controls. */
+    --radius-sm: 0.375rem;
+    /* Cards, panels, and buttons. */
+    --radius-md: 0.75rem;
+    /* Modals, drawers, and prominent containers. */
+    --radius-lg: 1.25rem;
+
+    /* --- Elevation (2) --- */
+    /* Persona stroke weight (e.g., 1px crisp vs. 2px tactile). */
+    --border-width: 1px;
+    /* Shadow for --bg-elevated layers. */
+    --shadow-elevated: 0 6px 20px oklch(20% 0.01 260 / 0.08);
+
+    /* --- Motion (4) --- */
+    /* Base transition duration (multiplied by --motion-scalar in core.css). */
+    --motion-duration: 200ms;
+    /* Persona easing curve. */
+    --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    /* Runtime timing multiplier (0.001 under reduced motion to keep transitionend). */
+    --motion-scalar: 1;
+    /* Spatial displacement multiplier (0 under reduced motion; degrades, not deletes). */
+    --motion-distance: 1;
+  }
+
+  /* Derived defaults and stand-ins. Declared on every themed element, not only the root,
+     so that a themed section works them out from its own theme. */
+  :where(:root, [data-theme]) {
+    /* Stand-ins until a theme reviewed for 2.0 decides these */
+    --status-info: var(--text-secondary);
+    --status-info-ink: var(--bg-canvas);
+    --category-1: var(--text-primary);
+    --category-2: var(--text-primary);
+    --category-3: var(--text-primary);
+    --category-4: var(--text-primary);
+    --category-5: var(--text-primary);
+    --category-6: var(--text-primary);
+    --category-ink: var(--bg-canvas);
+
+    /* Optional: a theme may replace any of these */
+    --state-hover: color-mix(in oklab, var(--text-primary) 6%, transparent);
+    --state-pressed: color-mix(in oklab, var(--text-primary) 12%, transparent);
+    --bg-scrim: color-mix(in oklab, var(--text-primary) 42%, transparent);
+    --shadow-1: 0 1px 2px color-mix(in oklab, var(--text-primary) 8%, transparent);
+    --radius-xs: calc(var(--radius-sm) * 0.65);
+    --disabled-bg: var(--bg-sunken);
+    --disabled-ink: color-mix(in oklab, var(--text-muted) 65%, transparent);
+    --selection-bg: var(--accent-soft);
+    --selection-ink: var(--text-primary);
+    --link: var(--accent);
+    --link-visited: color-mix(in oklab, var(--accent) 60%, var(--text-primary));
+    /* Status-as-text: a readable, status-tinted colour for labels, links and icons.
+       Derived from each status and the theme's own ink, so it works in both modes. */
+    --status-ok-text: color-mix(in oklab, var(--status-ok) 40%, var(--text-primary));
+    --status-err-text: color-mix(in oklab, var(--status-err) 40%, var(--text-primary));
+    --status-warn-text: color-mix(in oklab, var(--status-warn) 40%, var(--text-primary));
+    --status-info-text: color-mix(in oklab, var(--status-info) 40%, var(--text-primary));
+    --highlight-bg: color-mix(in oklab, var(--status-warn) 32%, var(--bg-surface));
+    --font-reading: Georgia, Charter, "Times New Roman", var(--font-cjk-serif, serif);
+    --reading-line-height: 1.72;
+    --bg-pattern: none;
+  }
+
+  [data-mode="dark"] {
+    --bg-scrim: oklch(8% 0.02 282 / 0.6);
+    --shadow-1: 0 1px 2px oklch(8% 0.02 282 / 0.4);
+    /* Dark status-text leans lighter, since a dark status fill must lighten to read on a dark canvas. */
+    --status-ok-text: color-mix(in oklab, var(--status-ok) 30%, var(--text-primary));
+    --status-err-text: color-mix(in oklab, var(--status-err) 30%, var(--text-primary));
+    --status-warn-text: color-mix(in oklab, var(--status-warn) 30%, var(--text-primary));
+    --status-info-text: color-mix(in oklab, var(--status-info) 30%, var(--text-primary));
+  }
+}
+
+/* Reserved for backward-compatible token aliases across MINOR releases */
+@layer ui-themes.compat {
+  /* Example for future v1.x.0:
+     :root { --badge-unread: var(--accent); } */
+}

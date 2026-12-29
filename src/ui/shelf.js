@@ -11,7 +11,7 @@ import {
   getStorageBreakdown,
 } from '../library.js';
 import { getCover } from '../covers.js';
-import { el, icon, toast } from './overlay.js';
+import { el, icon, toast, blobImage, revokeBlobImages } from './overlay.js';
 import { saveBookToVault } from '../insights.js';
 import { formatBytes } from '../utils/binary.js';
 import { sheet, menu } from './sheet.js';
@@ -288,10 +288,12 @@ export function initShelf(app) {
     const files = Array.from(fileInput.files || []);
     if (!files.length) return;
     let count = 0;
+    let lastSourceId = null;
     for (const file of files) {
       try {
         toast(`Ingesting ${file.name}…`);
-        await saveBookToVault({ file });
+        const saved = await saveBookToVault({ file });
+        lastSourceId = saved?.sourceId || lastSourceId;
         count++;
       } catch (err) {
         console.error('Failed to ingest book', file.name, err);
@@ -300,7 +302,9 @@ export function initShelf(app) {
     }
     fileInput.value = '';
     if (count > 0) {
-      toast(`Added ${count} book${count === 1 ? '' : 's'} to library`);
+      const destSrc = lastSourceId ? store.getSource(lastSourceId) : null;
+      const where = destSrc?.name || (lastSourceId === 'device' ? 'This device' : 'library');
+      toast(`Added ${count} book${count === 1 ? '' : 's'} to ${where}`);
       render();
     }
   };
@@ -337,7 +341,7 @@ export function initShelf(app) {
       const pct = Math.round((p?.pct || 0) * 100);
       const isCached = allBlobs.has(item.key) || item.sourceId === 'device';
       const cover = el('div', { class: 'shelf-cover', style: `--tone:${toneFor(title)}` });
-      if (m?.blob) cover.append(el('img', { alt: '', src: URL.createObjectURL(m.blob) }));
+      if (m?.blob) cover.append(blobImage(m.blob));
       else cover.append(el('span', {}, title));
 
       const btn = el(
@@ -406,7 +410,7 @@ export function initShelf(app) {
 
     const shelfBar = el('div', { class: 'shelf-bar' },
       el('div', { class: 'shelf-bar-left' },
-        el('h1', { class: 'shelf-heading-main' }, 'Your Books')
+        el('p', { class: 'shelf-heading-main' }, 'Your Books')
       ),
       el('div', { class: 'shelf-bar-actions' }, addBookBtn, observatoryBtn, actionsBtn)
     );
@@ -460,6 +464,7 @@ export function initShelf(app) {
       );
     }
 
+    revokeBlobImages(root);
     root.replaceChildren(el('div', { class: 'shelf-inner' }, fileInput, ...sections));
   }
 
@@ -469,7 +474,11 @@ export function initShelf(app) {
     try {
       const meta = await getCover(btn._item);
       const cover = btn.querySelector('.shelf-cover');
-      if (meta.blob) cover.replaceChildren(el('img', { alt: '', src: URL.createObjectURL(meta.blob) }));
+      if (!cover || !cover.isConnected) return; // the shelf re-rendered while the cover loaded
+      if (meta.blob) {
+        revokeBlobImages(cover);
+        cover.replaceChildren(blobImage(meta.blob));
+      }
       if (meta.title) btn.querySelector('.shelf-title').textContent = meta.title;
       if (meta.author) btn.querySelector('.shelf-meta').textContent = meta.author;
     } catch {}

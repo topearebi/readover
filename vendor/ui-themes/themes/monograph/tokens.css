@@ -1,0 +1,162 @@
+/* ==========================================================================
+   ui-themes 2.0 — Monograph (day and night)
+   Day: cool drafting stock, carbon ink and a vermilion proof-mark; the 2.0
+   info and category colours, with the status-ok / status-err semantic fixes.
+   Night: "Monograph after dark", a blueprint negative (carbon surfaces under
+   cool paper-white ink), designed, not derived.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./font.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./font-mono.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./font-mono-bold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./font-reading.woff2") format("woff2");
+}
+
+@layer ui-themes.theme {
+  [data-theme="monograph"] {
+    color-scheme: light;
+
+    /* --- Browser Chrome (1) --- */
+    --theme-color: #f1f4f7;
+
+    /* --- Surfaces (4) --- */
+    --bg-sunken: oklch(92.0% 0.006 255);
+    --bg-canvas: oklch(96.5% 0.005 255);
+    --bg-surface: oklch(98.4% 0.004 255);
+    --bg-elevated: oklch(99.2% 0.003 255);
+
+    /* --- Ink (3) --- */
+    --text-primary: oklch(19.0% 0.006 260);
+    --text-secondary: oklch(37.0% 0.007 260);
+    --text-muted: oklch(47.0% 0.006 260);
+
+    /* --- Borders & Focus (3) --- */
+    --border-subtle: oklch(84.0% 0.006 255);
+    --border-strong: oklch(52.0% 0.008 260);
+    --focus-ring: oklch(30.0% 0.008 260);
+
+    /* --- Action (4) --- */
+    --accent: oklch(46.0% 0.165 25);
+    --accent-hover: oklch(39.0% 0.155 25);
+    --accent-soft: oklch(94.0% 0.028 25);
+    --accent-ink: oklch(98.5% 0.004 255);
+
+    /* --- Feedback (6, plus info) --- */
+    --status-ok: oklch(48.0% 0.075 175);
+    --status-ok-ink: oklch(98.5% 0.004 175);
+    --status-err: oklch(40.0% 0.150 5);
+    --status-err-ink: oklch(98.5% 0.004 5);
+    --status-warn: oklch(79.0% 0.135 84);
+    --status-warn-ink: oklch(22.0% 0.025 80);
+    --status-info: oklch(45.0% 0.045 235);
+    --status-info-ink: oklch(98.5% 0.004 235);
+
+    /* --- Categories (7) --- */
+    --category-1: oklch(45.0% 0.110 258);
+    --category-2: oklch(47.0% 0.085 115);
+    --category-3: oklch(53.0% 0.125 58);
+    --category-4: oklch(44.0% 0.100 300);
+    --category-5: oklch(50.0% 0.130 355);
+    --category-6: oklch(48.0% 0.075 190);
+    --category-ink: oklch(98.0% 0.004 255);
+
+    /* --- Typography (2) --- */
+    --font-ui: "Archivo", "IBM Plex Sans", "Helvetica Neue", system-ui, -apple-system, var(--font-cjk-sans, sans-serif);
+    --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+    /* --- Geometry (3) --- */
+    --radius-sm: 0.125rem;
+    --radius-md: 0.25rem;
+    --radius-lg: 0.375rem;
+
+    /* --- Elevation (2) --- */
+    --border-width: 1px;
+    --shadow-elevated: 0 2px 10px oklch(19% 0.006 260 / 0.08);
+
+    /* --- Motion (4) --- */
+    --motion-duration: 140ms;
+    --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+    --motion-scalar: 1;
+    --motion-distance: 1;
+
+    /* --- Tier 2 Opt-In Modules --- */
+    --font-reading: "Newsreader", "Iowan Old Style", "Times New Roman", "Liberation Serif", var(--font-cjk-serif, serif);
+    --reading-line-height: 1.72;
+    --highlight-bg: oklch(91.5% 0.070 95);
+    --bg-pattern: none;
+  }
+
+  /* "Monograph after dark": a blueprint negative. Colours restated; fonts,
+     geometry, motion and sound are inherited from the day block. */
+  [data-theme="monograph"][data-mode="dark"] {
+    color-scheme: dark;
+
+    --theme-color: #0c0d10;
+
+    --bg-sunken: oklch(12.5% 0.006 260);
+    --bg-canvas: oklch(16.0% 0.006 260);
+    --bg-surface: oklch(20.0% 0.007 260);
+    --bg-elevated: oklch(24.0% 0.007 260);
+
+    --text-primary: oklch(90.0% 0.006 255);
+    --text-secondary: oklch(82.0% 0.006 255);
+    --text-muted: oklch(78.0% 0.006 255);
+
+    --border-subtle: oklch(30.0% 0.007 260);
+    --border-strong: oklch(60.0% 0.008 255);
+    --focus-ring: oklch(90.0% 0.006 255);
+
+    --accent: oklch(79.0% 0.110 25);
+    --accent-hover: oklch(84.0% 0.080 25);
+    --accent-soft: oklch(30.0% 0.050 25);
+    --accent-ink: oklch(16.0% 0.040 25);
+
+    --status-ok: oklch(86.0% 0.090 175);
+    --status-ok-ink: oklch(16.0% 0.030 175);
+    --status-err: oklch(77.0% 0.115 0);
+    --status-err-ink: oklch(13.0% 0.030 0);
+    --status-warn: oklch(84.0% 0.130 85);
+    --status-warn-ink: oklch(22.0% 0.040 80);
+    --status-info: oklch(79.0% 0.045 235);
+    --status-info-ink: oklch(16.0% 0.030 235);
+
+    --category-1: oklch(79.0% 0.090 258);
+    --category-2: oklch(84.0% 0.085 115);
+    --category-3: oklch(82.0% 0.100 58);
+    --category-4: oklch(80.0% 0.090 300);
+    --category-5: oklch(82.0% 0.095 355);
+    --category-6: oklch(80.0% 0.070 190);
+    --category-ink: oklch(14.0% 0.007 260);
+
+    /* Optional colour overrides, tuned warm-free to the theme's neutral */
+    --bg-scrim: oklch(8.0% 0.006 260 / 0.6);
+    --shadow-1: 0 1px 2px oklch(6.0% 0.006 260 / 0.4);
+    --highlight-bg: color-mix(in oklab, var(--status-warn) 30%, var(--bg-surface));
+  }
+}

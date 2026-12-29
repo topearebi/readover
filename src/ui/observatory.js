@@ -1,7 +1,7 @@
 // Knowledge Observatory UI: Systemic health, graph topology,
 // macro garden maturity, literature provenance, and topical landscape.
 
-import { el, icon, toast, pushOverlay } from './overlay.js';
+import { el, icon, toast, pushOverlay, blobImage, revokeBlobImages } from './overlay.js';
 import { glyph } from './growth.js';
 import { getObservatoryMetrics, plainBookTitle } from '../observatory.js';
 
@@ -19,6 +19,7 @@ export async function openObservatory(app) {
   }
 
   // Loading state
+  revokeBlobImages(dialog);
   dialog.replaceChildren(
     el(
       'div',
@@ -66,6 +67,7 @@ export async function openObservatory(app) {
     dialog.removeEventListener('cancel', onCancel);
     dialog.removeEventListener('click', onClick);
     dialog.removeEventListener('close', onClose);
+    revokeBlobImages(dialog);
   };
   dialog.addEventListener('cancel', onCancel);
   dialog.addEventListener('click', onClick);
@@ -78,6 +80,7 @@ export async function openObservatory(app) {
       renderObservatory(dialog, metrics, app, { refresh: loadAndRender, close });
     } catch (err) {
       if (closing || !dialog.open) return;
+      revokeBlobImages(dialog);
       dialog.querySelector('.observatory-inner')?.replaceChildren(
         el(
           'div',
@@ -170,6 +173,7 @@ export function renderObservatory(dialog, metrics, app, { refresh, close }) {
   const bodyContainer = el('div', { class: 'observatory-body', role: 'region', 'aria-live': 'polite' });
 
   function renderSection() {
+    revokeBlobImages(bodyContainer);
     bodyContainer.replaceChildren();
 
     if (activeTab === 'macro') {
@@ -185,6 +189,7 @@ export function renderObservatory(dialog, metrics, app, { refresh, close }) {
 
   renderSection();
 
+  revokeBlobImages(dialog);
   dialog.replaceChildren(
     el(
       'div',
@@ -509,7 +514,7 @@ function buildHarvestSection(metrics, app, close) {
   const bookRows = metrics.booksHarvest.map((b) => {
     const coverSwatch = el('div', { class: 'book-swatch' });
     if (b.blob) {
-      coverSwatch.append(el('img', { alt: '', src: URL.createObjectURL(b.blob) }));
+      coverSwatch.append(blobImage(b.blob));
     } else {
       coverSwatch.append(icon('book', 'i i-sm'));
     }

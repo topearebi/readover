@@ -64,7 +64,9 @@ export function pushOverlay(close, { element = null, opener = document.activeEle
   // A full-screen overlay (a reader) keeps keyboard focus inside it, like a dialog.
   if (element) {
     element.inert = false;
-    entry.inerted = [...document.body.children].filter((el) => el !== element && !el.inert && el.tagName !== 'DIALOG' && el.id !== 'toast' && el.tagName !== 'SCRIPT');
+    // The update banner stays tappable over a full-screen overlay, so the user
+    // can still choose to update. Modal dialogs still block it.
+    entry.inerted = [...document.body.children].filter((el) => el !== element && !el.inert && el.tagName !== 'DIALOG' && el.id !== 'toast' && el.id !== 'sw-update-banner' && el.tagName !== 'SCRIPT');
     for (const el of entry.inerted) el.inert = true;
   }
   stack.push(entry);
@@ -202,4 +204,29 @@ export function icon(name, cls = 'i') {
   use.setAttribute('href', `#i-${name}`);
   svg.append(use);
   return svg;
+}
+
+/**
+ * A blob-backed cover image that remembers its object URL on the element, so the
+ * URL can be revoked with the container that holds it. Never leaves a detached URL.
+ */
+export function blobImage(blob, attrs = {}) {
+  const url = URL.createObjectURL(blob);
+  const img = el('img', { alt: '', ...attrs, src: url });
+  img._objUrl = url;
+  return img;
+}
+
+/** Revoke the object URLs of every blob image inside `scope` (default: the whole
+ *  document). Call it as the container holding them is replaced or removed. */
+export function revokeBlobImages(scope = document) {
+  for (const img of scope.querySelectorAll?.('img') ?? []) {
+    if (!img._objUrl) continue;
+    try {
+      URL.revokeObjectURL(img._objUrl);
+    } catch {
+      /* already revoked */
+    }
+    img._objUrl = null;
+  }
 }

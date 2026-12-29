@@ -27,7 +27,11 @@ export function getCover(item) {
 
 async function pdfCover(file) {
   const lib = await loadPdfJs();
-  const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const doc = await lib.getDocument({
+    data: new Uint8Array(await file.arrayBuffer()),
+    // RO-96: keep PDF cover extraction compatible with script-src 'self'.
+    isEvalSupported: false,
+  }).promise;
   try {
     let title = '';
     let author = '';

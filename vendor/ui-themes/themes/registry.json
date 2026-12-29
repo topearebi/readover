@@ -1,0 +1,5 @@
+{
+  "version": "2.2.0",
+  "order": ["earthy-forest", "monograph", "flowery", "magic", "reading-room"],
+  "defaultTheme": "earthy-forest"
+}

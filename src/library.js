@@ -157,8 +157,22 @@ export async function applyFileList(src, files, onProgress = () => {}) {
 
   // Notes with unsent edits keep their local version until the save queue sends them.
   const pending = await outbox.pendingKeys();
-  const changed = wanted.filter((i) => existing.get(i.key)?.sha !== i.sha && !pending.has(i.key));
-  const removed = [...existing.keys()].filter((k) => !wantedKeys.has(k) && !pending.has(k));
+  const changed = wanted.filter((i) => {
+    const prev = existing.get(i.key);
+    // An unqueued autosave (RO-57) is not yet in the outbox; a refresh must not
+    // overwrite it with the older remote version.
+    if (prev && String(prev.sha || '').startsWith('local-unsent:')) return false;
+    return prev?.sha !== i.sha && !pending.has(i.key);
+  });
+  const removed = [...existing.keys()].filter((k) => {
+    if (wantedKeys.has(k) || pending.has(k)) return false;
+    // Preserve locally-added books on GitHub sources (e.g. added in v4.0.0 before RO-119)
+    const old = existing.get(k);
+    if (src.type === 'github' && isBook(old) && String(old?.sha || '').startsWith('vault:')) return false;
+    // Preserve unsent shared/opened notes and legacy v4.0.0 notes without a remote sha (RO-141)
+    if (old?.kind === 'note' && (!old.sha || String(old.sha).startsWith('local-unsent:'))) return false;
+    return true;
+  });
   // Files that appear after the first listing are new: they get a review schedule.
   const listedBefore = existing.size > 0 || Boolean(localStorage.getItem(`readover.lastSync.${src.id}`));
   const now = Date.now();
@@ -497,6 +511,230 @@ export async function deviceNotesZip() {
   return sourceNotesZip(dev?.id || DEVICE_ID);
 }
 
+function slugSegment(val, fallback = 'unknown') {
+  const clean = String(val || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return clean || fallback;
+}
+
+async function blobToBytes(blob) {
+  if (!blob) throw new Error('Missing binary blob');
+  if (blob instanceof Uint8Array) return blob;
+  if (typeof blob.arrayBuffer === 'function') return new Uint8Array(await blob.arrayBuffer());
+  if (blob instanceof ArrayBuffer) return new Uint8Array(blob);
+  throw new Error('Unsupported blob type');
+}
+
+function pathFromBlobKey(rec) {
+  const prefix = `${rec.sourceId}|`;
+  if (typeof rec.key === 'string' && rec.key.startsWith(prefix)) {
+    return rec.key.slice(prefix.length);
+  }
+  const sep = typeof rec.key === 'string' ? rec.key.indexOf('|') : -1;
+  return sep >= 0 ? rec.key.slice(sep + 1) : String(rec.key || 'attachment');
+}
+
+/**
+ * RO-73: Export everything stored only on this device as one .zip:
+ * - Device-only notes (`device/`)
+ * - Unsent edits & new notes from outbox + `local:`/`local-unsent:` items + legacy draft (`unsent/`)
+ * - Device-only & failed-upload attachments/images (`device-attachments/`)
+ * - Handle-less imported folders (iOS, `mode === 'import'`) (`imported-folders/`)
+ * - Root `manifest.json` with provenance and any read warnings.
+ */
+export async function exportLocalDataZip() {
+  const { makeZip, uniqueZipPath } = await import('./lib/zip.js');
+  const files = [];
+  const seenZipPaths = new Set();
+  const manifest = {
+    exportedAt: new Date().toISOString(),
+    entries: [],
+    warnings: [],
+  };
+  const addFile = (rawPath, payload, meta) => {
+    const zipPath = uniqueZipPath(rawPath, seenZipPaths);
+    files.push({ path: zipPath, ...payload });
+    manifest.entries.push({ zipPath, ...meta });
+  };
+  const exportedKeys = new Set();
+  const sourcesById = new Map(store.getSources().map((s) => [s.id, s]));
+  const slugForSource = (sourceId) => slugSegment(sourcesById.get(sourceId)?.name || sourceId, 'unknown');
+
+  // 1. Device-only notes
+  const deviceItems = await items.byIndex('sourceId', DEVICE_ID);
+  for (const n of deviceItems) {
+    if (!/\.(md|markdown|txt)$/i.test(n.path || '')) continue;
+    const cached = await content.get(n.key);
+    const text = typeof cached?.text === 'string' ? cached.text : typeof n.text === 'string' ? n.text : null;
+    if (text === null) {
+      manifest.warnings.push({ kind: 'device-note', key: n.key, path: n.path, reason: 'missing content' });
+      continue;
+    }
+    addFile(`device/${n.path}`, { text }, { key: n.key, sourceId: DEVICE_ID, kind: 'device-note' });
+    exportedKeys.add(n.key);
+  }
+
+  // 2. Unsent edits & new notes (outbox + local:/local-unsent: items + legacy draft)
+  const outboxEntries = await store.outbox.all();
+  const latestOutboxByKey = new Map();
+  const extraMoveEdits = [];
+  for (const entry of outboxEntries) {
+    if (entry.op === 'delete') continue;
+    if (entry.op === 'move' && Array.isArray(entry.edits)) {
+      for (const ed of entry.edits) {
+        if (ed && typeof ed.text === 'string') {
+          extraMoveEdits.push({
+            key: ed.key || keyOf(entry.sourceId, ed.path),
+            sourceId: entry.sourceId,
+            path: ed.path,
+            text: ed.text,
+            outboxId: entry.id,
+          });
+        }
+      }
+    }
+    const prev = latestOutboxByKey.get(entry.key);
+    const prevTs = prev?.createdAt || 0;
+    const curTs = entry.createdAt || 0;
+    if (!prev || curTs > prevTs || (curTs === prevTs && String(entry.id || '') >= String(prev.id || ''))) {
+      latestOutboxByKey.set(entry.key, entry);
+    }
+  }
+
+  for (const [k, entry] of latestOutboxByKey) {
+    if (exportedKeys.has(k)) continue;
+    let text = null;
+    let partial = false;
+    if (entry.op === 'append') {
+      const cached = await content.get(k);
+      if (typeof cached?.text === 'string') {
+        text = cached.text;
+      } else if (typeof entry.block === 'string') {
+        text = `${(entry.header || '').replace(/\s*$/, '')}\n\n${entry.block.trim()}\n`.trimStart();
+        partial = true;
+        manifest.warnings.push({ kind: 'outbox', key: k, outboxId: entry.id, op: 'append', reason: 'partial append (base content missing)' });
+      }
+    } else if (typeof entry.text === 'string') {
+      text = entry.text;
+    }
+    if (text === null) {
+      manifest.warnings.push({ kind: 'outbox', key: k, outboxId: entry.id, op: entry.op, reason: 'missing text' });
+      continue;
+    }
+    addFile(`unsent/${slugForSource(entry.sourceId)}/${entry.path}`, { text }, {
+      key: k,
+      sourceId: entry.sourceId,
+      kind: 'unsent-outbox',
+      op: entry.op,
+      baseSha: entry.baseSha ?? null,
+      outboxId: entry.id,
+      ...(partial ? { partial: true } : {}),
+    });
+    exportedKeys.add(k);
+  }
+
+  for (const ed of extraMoveEdits) {
+    if (exportedKeys.has(ed.key)) continue;
+    addFile(`unsent/${slugForSource(ed.sourceId)}/${ed.path}`, { text: ed.text }, {
+      key: ed.key,
+      sourceId: ed.sourceId,
+      kind: 'unsent-move-edit',
+      outboxId: ed.outboxId,
+    });
+    exportedKeys.add(ed.key);
+  }
+
+  // Scan items with local: or local-unsent: sha not already exported
+  const allItems = await items.all();
+  for (const it of allItems) {
+    if (exportedKeys.has(it.key)) continue;
+    const shaStr = String(it.sha || '');
+    if (!shaStr.startsWith('local:') && !shaStr.startsWith('local-unsent:')) continue;
+    const cached = await content.get(it.key);
+    const text = typeof cached?.text === 'string' ? cached.text : typeof it.text === 'string' ? it.text : null;
+    if (text === null) {
+      manifest.warnings.push({ kind: 'local-item', key: it.key, path: it.path, reason: 'missing content' });
+      continue;
+    }
+    addFile(`unsent/${slugForSource(it.sourceId)}/${it.path}`, { text }, {
+      key: it.key,
+      sourceId: it.sourceId,
+      kind: 'unsent-local',
+    });
+    exportedKeys.add(it.key);
+  }
+
+  // Legacy v4.0 localStorage draft if still present
+  try {
+    const rawDraft = typeof localStorage !== 'undefined' ? localStorage.getItem('readover.draft') : null;
+    if (rawDraft) {
+      const draft = JSON.parse(rawDraft);
+      const title = String(draft?.title || '').trim();
+      const body = String(draft?.body || '').trim();
+      if (title || body) {
+        const draftText = title ? `# ${title}\n\n${body}\n` : `${body}\n`;
+        addFile('unsent/legacy-draft.md', { text: draftText }, {
+          key: 'localStorage:readover.draft',
+          sourceId: draft?.sourceId || DEVICE_ID,
+          kind: 'legacy-draft',
+        });
+      }
+    }
+  } catch (err) {
+    manifest.warnings.push({ kind: 'legacy-draft', key: 'localStorage:readover.draft', reason: err?.message || 'corrupt draft JSON' });
+  }
+
+  // 3. Device-only & failed-upload images/attachments (including pre-RO-73 att: blobs where localOnly wasn't recorded yet)
+  const allBlobs = await blobs.all();
+  for (const rec of allBlobs) {
+    if (exportedKeys.has(rec.key)) continue;
+    if (rec.sha === 'session') continue; // ephemeral opened books
+    const isLegacyLocalAtt = String(rec.sha || '').startsWith('att:') && rec.localOnly !== false;
+    if (rec.sourceId !== DEVICE_ID && rec.localOnly !== true && !isLegacyLocalAtt) continue;
+    try {
+      const bytes = await blobToBytes(rec.blob);
+      const relPath = pathFromBlobKey(rec);
+      addFile(`device-attachments/${relPath}`, { bytes }, {
+        key: rec.key,
+        sourceId: rec.sourceId,
+        kind: 'device-attachment',
+      });
+      exportedKeys.add(rec.key);
+    } catch (err) {
+      manifest.warnings.push({ kind: 'device-attachment', key: rec.key, reason: err?.message || 'read failed' });
+    }
+  }
+
+  // 4. Handle-less imported folders (iOS, mode === 'import')
+  for (const src of store.getSources()) {
+    if (src.type !== 'local' || src.mode !== 'import') continue;
+    const srcSlug = slugSegment(src.name || src.id, 'imported');
+    const folderBlobs = await blobs.byIndex('sourceId', src.id);
+    for (const rec of folderBlobs) {
+      if (exportedKeys.has(rec.key)) continue;
+      try {
+        const bytes = await blobToBytes(rec.blob);
+        const relPath = pathFromBlobKey(rec);
+        addFile(`imported-folders/${srcSlug}/${relPath}`, { bytes }, {
+          key: rec.key,
+          sourceId: src.id,
+          kind: 'imported-folder',
+        });
+        exportedKeys.add(rec.key);
+      } catch (err) {
+        manifest.warnings.push({ kind: 'imported-folder', key: rec.key, sourceId: src.id, reason: err?.message || 'read failed' });
+      }
+    }
+  }
+
+  const dataCount = files.length;
+  files.push({ path: uniqueZipPath('manifest.json', seenZipPaths), text: JSON.stringify(manifest, null, 2) });
+  return { blob: makeZip(files), count: dataCount, warnings: manifest.warnings };
+}
+
 /**
  * Move notes from one storage provider to another.
  * Works across Device, GitHub, Dropbox, WebDAV, Local, S3/R2.
@@ -528,16 +766,39 @@ export async function moveNotesBetweenSources(fromSourceId, toSourceId, { noteKe
     notesToMove = candidateNotes.filter((n) => /\.(md|markdown|txt)$/i.test(n.path));
   }
 
-  if (!notesToMove.length) return 0;
+  if (!notesToMove.length) return { moved: 0, failed: [] };
 
   const destExisting = new Set((await items.byIndex('sourceId', destSrc.id)).map((i) => i.path));
   const destRoot = String(destSrc.root || '').replace(/^\/+|\/+$/g, '');
   const cleanTargetFolder = String(targetFolder || '').replace(/^\/+|\/+$/g, '');
   const prefix = [destRoot, cleanTargetFolder].filter(Boolean).join('/');
 
-  // Prepare migration plan
+  async function readCurrentTextForMove(n) {
+    const cached = await content.get(n.key);
+    if (fromSrc.type === 'device') {
+      if (cached && typeof cached.text === 'string') return cached.text;
+      throw new Error('Note text is unavailable on this device.');
+    }
+    if (cached && cached.sha === n.sha && typeof cached.text === 'string') {
+      return cached.text;
+    }
+    const text = await adapter(fromSrc).readText(fromSrc, n);
+    if (typeof text !== 'string') throw new Error('Note text could not be read.');
+    await content.put({ key: n.key, sourceId: n.sourceId, sha: n.sha, text }).catch(() => {});
+    return text;
+  }
+
+  // Prepare migration plan; never substitute empty or stale text when a note cannot be read
   const plan = [];
+  const failed = [];
   for (const n of notesToMove) {
+    let noteText;
+    try {
+      noteText = await readCurrentTextForMove(n);
+    } catch (err) {
+      failed.push({ key: n.key, path: n.path, title: n.title || n.path, error: err?.message || String(err) });
+      continue;
+    }
     let destPath = prefix ? `${prefix}/${n.path}` : n.path;
     if (destRoot && destPath.startsWith(`${destRoot}/${destRoot}/`)) {
       destPath = destPath.slice(destRoot.length + 1);
@@ -546,9 +807,10 @@ export async function moveNotesBetweenSources(fromSourceId, toSourceId, { noteKe
       destPath = destPath.replace(/(\.[^.]+)$/, ` (from ${displayName(fromSrc)})$1`);
     }
     destExisting.add(destPath);
-    const noteText = (await content.get(n.key))?.text ?? (await readText(n).catch(() => ''));
-    plan.push({ from: n, destPath, text: noteText || '' });
+    plan.push({ from: n, destPath, text: noteText });
   }
+
+  if (!plan.length) return { moved: 0, failed };
 
   onProgress(`Saving ${plan.length} ${plan.length === 1 ? 'note' : 'notes'} to ${displayName(destSrc)}…`);
 
@@ -665,13 +927,26 @@ export async function moveNotesBetweenSources(fromSourceId, toSourceId, { noteKe
   notesChanged();
   window.dispatchEvent(new CustomEvent('readover:sources-changed'));
 
-  return plan.length;
+  return { moved: plan.length, failed };
 }
 
 export async function moveDeviceNotes(dest, folder = '', onProgress = () => {}) {
   const dev = deviceSource(false);
-  if (!dev) return 0;
+  if (!dev) return { moved: 0, failed: [] };
   return moveNotesBetweenSources(dev.id, dest.id, { targetFolder: folder, onProgress });
+}
+
+export function formatMoveSummary({ moved = 0, failed = [] } = {}) {
+  const f = failed.length;
+  const movedLabel = `${moved} ${moved === 1 ? 'note' : 'notes'}`;
+  const failedLabel = `${f} ${f === 1 ? 'note' : 'notes'}`;
+  if (f > 0 && moved === 0) {
+    return `${failedLabel} could not be read and ${f === 1 ? 'was' : 'were'} not moved; ${f === 1 ? 'the original was' : 'the originals were'} kept.`;
+  }
+  if (f > 0) {
+    return `Moved ${movedLabel}; ${failedLabel} could not be read and ${f === 1 ? 'was' : 'were'} not moved.`;
+  }
+  return `Moved ${movedLabel}`;
 }
 
 /* ---------------- Deleting, renaming, moving ---------------- */
